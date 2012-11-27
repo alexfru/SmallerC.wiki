@@ -2,7 +2,7 @@
 
 ## What is Smaller C?
 
-SmallerC is a simple and small single-pass C compiler.
+Smaller C is a simple and small single-pass C compiler.
 
 Currently it generates 16-bit 80386+ assembly code for NASM,
 which can then be assembled and linked into DOS .COM or .EXE programs.
@@ -66,7 +66,9 @@ The compiler is capable of compiling its own source code.
 
 ## What limitations does Smaller C have?
 
-* **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size
+* in the generated code, **CHAR_BIT** = 8, IOW, chars are 8-bit
+* in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported
+* 16-bit versions of the compiler may produce incorrect 32-bit assembly output because all constants will be evaluated and computed as 16-bit integers, truncated
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**
 * there are no checks for the missing **return** statement at the function end
