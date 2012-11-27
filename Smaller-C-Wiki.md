@@ -34,7 +34,7 @@ The compiler is capable of compiling its own source code.
 * **while**, **do**, **for** (C89-style, without variable declaration as in **for(int i=0;;)**), **break**, **continue**
 * **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff)
 * **return**
-* **#define**, e.g. **#define TEN 10** (_parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
+* **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
 
 ## What features are NOT supported by Smaller C?
 
@@ -72,7 +72,7 @@ The compiler is capable of compiling its own source code.
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**
 * there are no checks for the missing **return** statement at the function end
-* there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another (this compensates the absence of type casts)
+* there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another (this compensates the absence of type casts)
 
 ## How do I compile Smaller C?
 
@@ -115,7 +115,7 @@ either (for Turbo C++ 1.01)
 or (for DJGPP gcc)
 > smlrc.exe -seg32 smlrc.c >smlrcdj.asm
 
-or (for MinGW and other gccs)
+or (for MinGW and other gcc's)
 > smlrc.exe -ctor-fxn __main -seg32 smlrc.c >smlrcmingw.asm
 
 Unless you know what you're doing, don't use **-seg32** and **-flat32** options when invoking 16-bit versions of Smaller C.
@@ -127,7 +127,7 @@ either (for Turbo C++ 1.01)
 or (for DJGPP gcc)
 > nasm.exe -f coff smlrcdj.asm -o smlrcdj.o
 
-or (for MinGW and other gccs)
+or (for MinGW and other gcc's)
 > nasm.exe -f elf smlrcmingw.asm -o smlrcmingw.o
 
 Finally, **link** the object file with your "favorite" compiler's standard library using
@@ -137,5 +137,5 @@ either (for Turbo C++ 1.01)
 or (for DJGPP gcc)
 > gcc.exe smlrcdj.o -o smlrcdj.exe
 
-or (for MinGW and other gccs)
-> gcc smlrcmingw.o -o smlrcmingw.exe
+or (for MinGW and other gcc's)
+> gcc.exe smlrcmingw.o -o smlrcmingw.exe
