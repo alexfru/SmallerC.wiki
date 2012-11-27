@@ -4,8 +4,8 @@
 
 Smaller C is a simple and small single-pass C compiler.
 
-Currently it generates 16-bit 80386+ assembly code for NASM,
-which can then be assembled and linked into DOS .COM or .EXE programs.
+Currently it generates 16-bit and 32-bit 80386+ assembly code for NASM,
+that can then be assembled and linked into DOS, Windows and Linux programs.
 
 The compiler is capable of compiling its own source code.
 
@@ -76,21 +76,66 @@ The compiler is capable of compiling its own source code.
 
 ## How do I compile Smaller C?
 
-(to be updated)
+With Turbo C++ 1.01 in DOS/DosBox:
+> tcc.exe -esmlrc.exe smlrc.c
 
-How to compile the compiler with Turbo C++ 1.01 in DOS/DosBox:
->  1. Just do it:
->     tcc.exe __cmplr.c
+With DJGPP (gcc 3.3.4 for DOS) in DOS/DosBox:
+> gcc.exe -Wall -O2 smlrc.c -o smlrc.exe
+
+With Open Watcom C/C++ 1.9 in Windows:
+> wcl386.exe /q /we /wx /j smlrc.c /fe=smlrc.exe
+
+With 32-bit MinGW (gcc 4.6.2) in Windows:
+> gcc.exe -Wall -Wextra -O2 smlrc.c -o smlrc.exe
+
+## How do I run Smaller C?
+
+You invoke it like this:
+> smlrc.exe [options] somefile.c >somefile.asm
+
+The assembly output from the compiler currently goes to the standard output, so you redirect it to an asm file.
+
+Options:
+* **-seg16** This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. This is the **default**.
+* **-seg32** This chooses 32-bit output and wraps code and data into separate **SEGMENT** blocks.
+* **-flat16** This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option.
+* **-flat32** This chooses 32-bit output and does no code from data separation...
+* **-signed-char** This makes **char** signed. This is the **default**.
+* **-unsigned-char** This makes **char** unsigned.
+* **-ctor-fxn function_name** This inserts "call \_function_name" at the beginning of the code generated for **main()**. Apparently, this is what the modern **gcc** (32-bit MinGW gcc 4.6.2) does to construct objects (C++?) and initialize some data prior to executing **main()**. It calls **__main()**. So you may need to use **-ctor-fxn __main** if you're bootstrapping Smaller C with gcc.
 
 ## How do I compile Smaller C with itself?
 
-(to be updated)
+First, **compile** Smaller C using your favorite C compiler into e.g. smlrc.exe.
 
->  1. Compile __cmplr.c with a C compiler of your choice (Turbo C/C++, Open Watcom C/C++, etc)
->     and get the executable, e.g. __cmplr_OpenWatcom.exe
->  2. Compile the compiler with itself, e.g.:
->     __cmplr_OpenWatcom.exe __cmplr.c >__cmplr.asm
->  3. Assemble the compiler's asm code with NASM:
->     nasm.exe -g -f obj __cmplr.asm
->  4. Use Turbo C++ 1.01 (effectively, its libraries and Turbo Linker) to make the .EXE:
->     tcc.exe __cmplr.obj
+Next, **compile** it to assembly code using
+either (for Turbo C++ 1.01)
+> smlrc.exe smlrc.c >smlrctc.asm
+
+or (for DJGPP gcc)
+> smlrc.exe -seg32 smlrc.c >smlrcdj.asm
+
+or (for MinGW and other gccs)
+> smlrc.exe -ctor-fxn __main -seg32 smlrc.c >smlrcmingw.asm
+
+Unless you know what you're doing, don't use **-seg32** and **-flat32** options when invoking 16-bit versions of Smaller C.
+
+Then **assemble** the resultant assembly code using
+either (for Turbo C++ 1.01)
+> nasm.exe -f obj smlrctc.asm -o smlrctc.obj
+
+or (for DJGPP gcc)
+> nasm.exe -f coff smlrcdj.asm -o smlrcdj.o
+
+or (for MinGW and other gccs)
+> nasm.exe -f elf smlrcmingw.asm -o smlrcmingw.o
+
+Finally, **link** the object file with your "favorite" compiler's standard library using
+either (for Turbo C++ 1.01)
+> tcc.exe -esmlrctc.exe smlrctc.obj
+
+or (for DJGPP gcc)
+> gcc.exe smlrcdj.o -o smlrcdj.exe
+
+or (for MinGW and other gccs)
+> gcc smlrcmingw.o -o smlrcmingw.exe
