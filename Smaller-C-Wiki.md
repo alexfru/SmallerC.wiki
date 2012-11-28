@@ -88,14 +88,20 @@ With Open Watcom C/C++ 1.9 in Windows:
 With 32-bit MinGW (gcc 4.6.2) in Windows:
 > gcc.exe -Wall -Wextra -O2 smlrc.c -o smlrc.exe
 
+With 32-bit gcc in Linux:
+> gcc -Wall -Wextra -O2 smlrc.c -o smlrc
+
 ## How do I run Smaller C?
 
-You invoke it like this:
+You invoke it like this (in DOS and Windows):
 > smlrc.exe [options] somefile.c >somefile.asm
+
+or like this (in Linux):
+> ./smlrc [options] somefile.c >somefile.asm
 
 The assembly output from the compiler currently goes to the standard output, so you redirect it to an asm file.
 
-Options:
+**Options**:
 * **-seg16** This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. This is the **default**.
 * **-seg32** This chooses 32-bit output and wraps code and data into separate **SEGMENT** blocks.
 * **-flat16** This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option.
@@ -103,6 +109,8 @@ Options:
 * **-signed-char** This makes **char** signed. This is the **default**.
 * **-unsigned-char** This makes **char** unsigned.
 * **-ctor-fxn function_name** This inserts "call \_function_name" at the beginning of the code generated for **main()**. Apparently, this is what the modern **gcc** (32-bit MinGW gcc 4.6.2) does to construct objects (C++?) and initialize some data prior to executing **main()**. It calls **__main()**. So you may need to use **-ctor-fxn __main** if you're bootstrapping Smaller C with gcc.
+* **-leading-underscore** This prefixes global C identifiers with an underscore, so you get labels like **_main** for **main()** and **_printf** for **printf()** in the assembly code. This is the **default**.
+* **-no-leading-underscore** This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This is useful for compilation using the **ELF** format in **Linux**.
 
 ## How do I compile Smaller C with itself?
 
@@ -115,8 +123,11 @@ either (for Turbo C++ 1.01)
 or (for DJGPP gcc)
 > smlrc.exe -seg32 smlrc.c >smlrcdj.asm
 
-or (for MinGW and other gcc's)
+or (for MinGW gcc)
 > smlrc.exe -ctor-fxn __main -seg32 smlrc.c >smlrcmingw.asm
+
+or (for Linux gcc):
+> ./smlrc -no-leading-underscore -seg32 smlrc.c >smlrclinux.asm
 
 Unless you know what you're doing, don't use **-seg32** and **-flat32** options when invoking 16-bit versions of Smaller C.
 
@@ -130,6 +141,9 @@ or (for DJGPP gcc)
 or (for MinGW and other gcc's)
 > nasm.exe -f elf smlrcmingw.asm -o smlrcmingw.o
 
+or
+> nasm -f elf smlrclinux.asm -o smlrclinux.o
+
 Finally, **link** the object file with your "favorite" compiler's standard library using
 either (for Turbo C++ 1.01)
 > tcc.exe -esmlrctc.exe smlrctc.obj
@@ -139,3 +153,6 @@ or (for DJGPP gcc)
 
 or (for MinGW and other gcc's)
 > gcc.exe smlrcmingw.o -o smlrcmingw.exe
+
+or
+> gcc smlrclinux.o -o smlrclinux
