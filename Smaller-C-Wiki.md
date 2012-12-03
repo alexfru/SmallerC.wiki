@@ -73,6 +73,7 @@ The compiler is capable of compiling its own source code.
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**
 * there are no checks for the missing **return** statement at the function end
 * there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another (this compensates the absence of type casts)
+* functions returning **char** have to zero- or sign-extend (depending on _signedness_ of **char**) the return value to fill the entire _ax_ or _eax_ register ( _ax_ for 16-bit code, _eax_ for 32-bit code).
 
 ## How do I compile Smaller C?
 
