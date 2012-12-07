@@ -14,7 +14,7 @@ The compiler is capable of compiling its own source code.
 * _comments_, e.g. **/* comment */** and **// comment**
 * decimal, octal and hexadecimal integer constants, e.g. **15**, **017**, **0xF**
 * character constants, e.g. **'a'**, **'\''**, **'\n'**, **'\0'**, **'\x41'**
-* string literals, e.g. **"string"** (with concatenation of adjacent string literals: **"str" "ing"** is equivalent to **"string"**; concatenation doesn't fully work when one of the adjacent strings is the result of expansion of a macro)
+* string literals, e.g. **"string"** (with concatenation of adjacent string literals: **"str" "ing"** is equivalent to **"string"**; concatenation doesn't fully work when one of the adjacent strings is the result of expansion of a macro or of inclusion of a file)
 * **void**
 * **char** (signed by default, can be changed to unsigned)
 * **int**
@@ -35,6 +35,7 @@ The compiler is capable of compiling its own source code.
 * **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff)
 * **return**
 * **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
+* **#include**, e.g. **#include "somefile"** or **#include \<somefile\>** (currently, there's no differentiation between **""** and **<>** and all included files are opened in the current directory)
 
 ## What features are NOT supported by Smaller C?
 
@@ -66,6 +67,7 @@ The compiler is capable of compiling its own source code.
 
 ## What limitations does Smaller C have?
 
+* Smaller C does not have its own standard C library currently
 * in the generated code, **CHAR_BIT** = 8, IOW, chars are 8-bit
 * in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported
 * 16-bit versions of the compiler may produce incorrect 32-bit assembly output because all constants will be evaluated and computed as 16-bit integers, truncated
