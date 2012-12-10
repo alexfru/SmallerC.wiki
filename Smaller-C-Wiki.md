@@ -35,6 +35,8 @@ The compiler is capable of compiling its own source code.
 * **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff)
 * **return**
 * **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
+* **#undef**
+* **#ifdef**, **#ifndef**, **#else**, **#endif**
 * **#include**, e.g. **#include "somefile"** or **#include \<somefile\>** (currently, there's no differentiation between **""** and **<>** and all included files are opened in the current directory)
 
 ## What features are NOT supported by Smaller C?
