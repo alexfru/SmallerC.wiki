@@ -59,7 +59,6 @@ The compiler is capable of compiling its own source code.
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
 * **goto**
 * _weird_ **switch()** statements
-* declarations in the **switch** body as in **switch (expression) { case 5: int a; break; }**; it's OK to do have them inside embedded compound statements, e.g. **switch (expression) { case 5: { int a; } break; }**
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax
 * _floating point_ arithmetic and **float**, **double**
