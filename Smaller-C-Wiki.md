@@ -19,7 +19,7 @@ The compiler is capable of compiling its own source code.
 * **char** (signed by default, can be changed to unsigned)
 * **int**
 * _functions_
-* _arrays_ (including multidimensional) and _pointers_ of/to those
+* _arrays_ (including multidimensional) and _pointers_ of/to each other and of/to the above
 * _expressions_
 * all "normal" _operators_ (except **?:** and **,** and except **.** and **->** because structures aren't currently supported)
 * **sizeof** _expression_, **sizeof**( _type_ )
@@ -37,7 +37,7 @@ The compiler is capable of compiling its own source code.
 * **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
 * **#undef**
 * **#ifdef**, **#ifndef**, **#else**, **#endif**
-* **#include**, e.g. **#include "somefile"** or **#include \<somefile\>** (currently, there's no differentiation between **""** and **<>** and all included files are opened in the current directory)
+* **#include**, e.g. **#include "somefile"** or **#include \<somefile\>**
 
 ## What features are NOT supported by Smaller C?
 
@@ -115,6 +115,7 @@ The assembly output from the compiler currently goes to the standard output, so 
 * **-ctor-fxn function_name** This inserts "call \_function_name" at the beginning of the code generated for **main()**. Apparently, this is what the modern **gcc** (32-bit MinGW gcc 4.6.2) does to construct objects (C++?) and initialize some data prior to executing **main()**. It calls **__main()**. So you may need to use **-ctor-fxn __main** if you're bootstrapping Smaller C with gcc.
 * **-leading-underscore** This prefixes global C identifiers with an underscore, so you get labels like **_main** for **main()** and **_printf** for **printf()** in the assembly code. This is the **default**.
 * **-no-leading-underscore** This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This is useful for compilation using the **ELF** format in **Linux**.
+* **-I dir** This adds a directory to the include file search path. Can be repeated multiple times. Required for inclusion of system headers using angle brackets, e.g. **#include \<stdio.h\>**.
 
 ## How do I compile Smaller C with itself?
 
