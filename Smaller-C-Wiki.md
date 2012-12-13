@@ -77,6 +77,7 @@ The compiler is capable of compiling its own source code.
 * there are no checks for the missing **return** statement at the function end
 * there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another (this compensates the absence of type casts)
 * functions returning **char** have to zero- or sign-extend (depending on _signedness_ of **char**) the return value to fill the entire _ax_ or _eax_ register ( _ax_ for 16-bit code, _eax_ for 32-bit code).
+* Smaller C's functions do not preserve registers (other than **(e)sp**, **(e)bp**, **(e)si**, **(e)di**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions.
 
 ## How do I compile Smaller C?
 
