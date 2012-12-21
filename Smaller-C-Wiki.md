@@ -1,4 +1,9 @@
 # Smaller C
+&nbsp;
+
+## About this document
+
+This document reflects the current state of Smaller C. It is a live document and it is updated regularly (typically, with every code change).
 
 ## What is Smaller C?
 
@@ -12,12 +17,13 @@ The compiler is capable of compiling its own source code.
 ## What features are supported by Smaller C?
 
 * _comments_, e.g. **/* comment */** and **// comment**
-* decimal, octal and hexadecimal integer constants, e.g. **15**, **017**, **0xF**
+* decimal, octal and hexadecimal integer constants, e.g. **15**, **017**, **0xF**, **32768u**
 * character constants, e.g. **'a'**, **'\''**, **'\n'**, **'\0'**, **'\x41'**
 * string literals, e.g. **"string"** (with concatenation of adjacent string literals: **"str" "ing"** is equivalent to **"string"**; concatenation doesn't fully work when one of the adjacent strings is the result of expansion of a macro or of inclusion of a file)
 * **void**
 * **char** (signed by default, can be changed to unsigned)
 * **int**
+* **unsigned int**
 * _functions_
 * _arrays_ (including multidimensional) and _pointers_ of/to each other and of/to the above
 * _expressions_
@@ -25,7 +31,7 @@ The compiler is capable of compiling its own source code.
 * **sizeof** _expression_, **sizeof**( _type_ )
 * global and local _declarations_ and _function prototypes_
 * **extern**
-* expression _initialization_ of _local_ variables (except arrays), e.g. **{ int len = strlen("az"); }**
+* expression _initialization_ of _local_ variables (except arrays), e.g. **{ unsigned len = strlen("az"); }**
 * simple constant _initialization_ of _global_ variables (except arrays), e.g. **int two = 2, \*ptwo = &two; char* str = "string";** but not **int* pAfterTwo = &two + 1;**
 * _declarations_ of variables _after statements_ (C99/C++-style), e.g. **{ int a = 1; printf("a=%d\n", a); int b = 2; printf("b=%d\n", b); }**
 * _variadic_ functions with optional parameters represented as **...** similar to **printf()** (unfortunately, the **va_something** macros aren't currently supported)
@@ -42,10 +48,10 @@ The compiler is capable of compiling its own source code.
 ## What features are NOT supported by Smaller C?
 
 * most of the _preprocessor_
-* constant _prefixes_ and _suffixes_ (e.g. **U**, **L**, **F**), e.g. **20L**, **30U**
+* most constant _prefixes_ and _suffixes_ (e.g. **L**, **F**), e.g. **20L**
 * _wide_ characters and _wide_ string literals, e.g. **L'a'**, **L"string"**
 * **enum**
-* **long**, **signed**, **unsigned**
+* **short**, **long**, **signed** (except **signed int**), **unsigned** (except **unsigned int**)
 * **struct**, **union** and the accompanying operators **.** and **->**
 * **const**, **volatile**, **static**
 * **typedef**
@@ -71,7 +77,7 @@ The compiler is capable of compiling its own source code.
 * Smaller C does not have its own standard C library currently
 * in the generated code, **CHAR_BIT** = 8, IOW, chars are 8-bit
 * in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported
-* 16-bit versions of the compiler may produce incorrect 32-bit assembly output because all constants will be evaluated and computed as 16-bit integers, truncated
+* 16-bit versions of the compiler may not compile your C code into 32-bit assembly code because all constants and computations are limited to 16 bits in this scenario and constant subexpression folding is disabled to avoid constant truncation at compile time
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**
 * there are no checks for the missing **return** statement at the function end
@@ -135,7 +141,7 @@ or (for MinGW gcc)
 or (for Linux gcc):
 > ./smlrc -no-leading-underscore -seg32 smlrc.c >smlrclinux.asm
 
-Unless you know what you're doing, don't use **-seg32** and **-flat32** options when invoking 16-bit versions of Smaller C.
+Avoid using **-seg32** and **-flat32** options when invoking 16-bit versions of Smaller C. Your code likely won't compile.
 
 Then **assemble** the resultant assembly code using
 either (for Turbo C++ 1.01)
