@@ -27,7 +27,7 @@ The compiler is capable of compiling its own source code.
 * _functions_
 * _arrays_ (including multidimensional) and _pointers_ of/to each other and of/to the above
 * _expressions_
-* all "normal" _operators_ (except **?:** and **,** and except **.** and **->** because structures aren't currently supported)
+* all "normal" _operators_ (except **?:** and except **.** and **->** because structures aren't currently supported)
 * **sizeof** _expression_, **sizeof**( _type_ )
 * global and local _declarations_ and _function prototypes_
 * **extern**
@@ -57,10 +57,8 @@ The compiler is capable of compiling its own source code.
 * **typedef**
 * _incomplete types/arrays_, e.g. **extern int array[];** or **char s[] = "abc";**, the array dimensions must always be specified
 * type _casts_, e.g. **int x = (int)&x;**
-* _difference of two pointers_, e.g. **char* p = 0; p - p;**
 * _array initialization_, e.g. **int arr[3] = {1, 2, 3};**, **char str[4] = "123";**
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
-* the _comma operator_, **,**
 * the _conditional operator_, **?:**
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
 * **goto**
@@ -123,6 +121,7 @@ The assembly output from the compiler currently goes to the standard output, so 
 * **-leading-underscore** This prefixes global C identifiers with an underscore, so you get labels like **_main** for **main()** and **_printf** for **printf()** in the assembly code. This is the **default**.
 * **-no-leading-underscore** This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This is useful for compilation using the **ELF** format in **Linux**.
 * **-I dir** This adds a directory to the include file search path. Can be repeated multiple times. Required for inclusion of system headers using angle brackets, e.g. **#include \<stdio.h\>**.
+* **-D macro[=expansion text]** This defines a macro. When the **=expansion text** part is omitted, the macro is defined as **1**. Can be repeated multiple times.
 
 ## How do I compile Smaller C with itself?
 
