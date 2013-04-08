@@ -12,6 +12,8 @@ Smaller C is a simple and small single-pass C compiler.
 Currently it generates 16-bit and 32-bit 80386+ assembly code for NASM
 that can then be assembled and linked into DOS, Windows and Linux programs.
 
+Code generation for MIPS CPUs is also supported.
+
 The compiler is capable of compiling its own source code.
 
 ## Why yet another compiler?
@@ -72,8 +74,8 @@ The compiler is capable of compiling its own source code.
 * _weird_ **switch()** statements
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax
-* _floating point_ arithmetic and **float**, **double**
-* _complex-valued_ arithmetic and **_Complex**, **_Imaginary**
+* _floating point_ arithmetic, **float**, **double**
+* _complex-valued_ arithmetic, **_Complex**, **_Imaginary**
 * **auto**, **inline**, **register**, **restrict**, **_Bool**
 * probably, whatever I've forgotten to mention
 
@@ -87,10 +89,10 @@ The compiler is capable of compiling its own source code.
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**
 * there are no checks for the missing **return** statement at the function end
 * there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another (this compensates the absence of type casts)
-* functions returning **char** have to zero- or sign-extend (depending on _signedness_ of **char**) the return value to fill the entire _ax_ or _eax_ register ( _ax_ for 16-bit code, _eax_ for 32-bit code).
-* Smaller C's functions do not preserve registers (other than **(e)sp**, **(e)bp**, **(e)si**, **(e)di**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions.
+* functions returning **char** have to zero- or sign-extend (depending on _signedness_ of **char**) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
+* Smaller C's functions do not preserve **x86** registers (other than **(e)sp**, **(e)bp**, **(e)si**, **(e)di**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented.
 
-## How do I compile Smaller C?
+## How do I compile Smaller C on/for x86?
 
 With Turbo C++ 1.01 in DOS/DosBox:
 > tcc.exe -esmlrc.exe smlrc.c
@@ -107,6 +109,12 @@ With 32-bit MinGW (gcc 4.6.2) in Windows:
 With 32-bit gcc in Linux:
 > gcc -Wall -Wextra -O2 smlrc.c -o smlrc
 
+## How do I compile Smaller C for MIPS?
+
+The compilation steps are pretty much the same as for x86. If you want to compile it with MIPS code generation instead of x86 code generation, you need to define the **MIPS** macro at compile time. For example, with gcc you'd do it like this:
+
+> gcc -Wall -Wextra -DMIPS -O2 smlrc.c -o smlrc
+
 ## How do I run Smaller C?
 
 You invoke it like this (in DOS and Windows):
@@ -118,15 +126,15 @@ or like this (in Linux):
 The assembly output from the compiler currently goes to the standard output, so you redirect it to an asm file.
 
 **Options**:
-* **-seg16** This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. This is the **default**.
-* **-seg32** This chooses 32-bit output and wraps code and data into separate **SEGMENT** blocks.
-* **-flat16** This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option.
-* **-flat32** This chooses 32-bit output and does no code from data separation...
+* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. This is the **default**.
+* **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate **SEGMENT** blocks.
+* **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option.
+* **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation...
 * **-signed-char** This makes **char** signed. This is the **default**.
 * **-unsigned-char** This makes **char** unsigned.
 * **-ctor-fxn function_name** This inserts "call \_function_name" at the beginning of the code generated for **main()**. Apparently, this is what the modern **gcc** (32-bit MinGW gcc 4.6.2) does to construct objects (C++?) and initialize some data prior to executing **main()**. It calls **__main()**. So you may need to use **-ctor-fxn __main** if you're bootstrapping Smaller C with gcc.
-* **-leading-underscore** This prefixes global C identifiers with an underscore, so you get labels like **_main** for **main()** and **_printf** for **printf()** in the assembly code. This is the **default**.
-* **-no-leading-underscore** This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This is useful for compilation using the **ELF** format in **Linux**.
+* **-leading-underscore** (x86 only) This prefixes global C identifiers with an underscore, so you get labels like **_main** for **main()** and **_printf** for **printf()** in the assembly code. This is the **default**.
+* **-no-leading-underscore** (x86 only; default for **MIPS** ) This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This is useful for compilation using the **ELF** format in **Linux**.
 * **-I dir** This adds a directory to the include file search path. Can be repeated multiple times. Required for inclusion of system headers using angle brackets, e.g. **#include \<stdio.h\>**.
 * **-D macro[=expansion text]** This defines a macro. When the **=expansion text** part is omitted, the macro is defined as **1**. Can be repeated multiple times.
 
@@ -147,6 +155,9 @@ or (for MinGW gcc)
 or (for Linux gcc):
 > ./smlrc -no-leading-underscore -seg32 smlrc.c >smlrclinux.asm
 
+or (for Linux gcc, targetting **MIPS** ):
+> ./smlrc -D MIPS smlrc.c >smlrclinuxmips.s
+
 Avoid using **-seg32** and **-flat32** options when invoking 16-bit versions of Smaller C. Your code likely won't compile.
 
 Then **assemble** the resultant assembly code using
@@ -162,6 +173,12 @@ or (for MinGW and other gcc's)
 or
 > nasm -f elf smlrclinux.asm -o smlrclinux.o
 
+or (for Linux gcc, targetting **MIPS** ):
+> gcc -c smlrclinuxmips.s -o smlrclinuxmips.o
+
+or alternatively (for Linux GNU as, targetting **MIPS** ):
+> as -N smlrclinuxmips.s -o smlrclinuxmips.o
+
 Finally, **link** the object file with your "favorite" compiler's standard library using
 either (for Turbo C++ 1.01)
 > tcc.exe -esmlrctc.exe smlrctc.obj
@@ -174,3 +191,10 @@ or (for MinGW and other gcc's)
 
 or
 > gcc smlrclinux.o -o smlrclinux
+
+or (for Linux gcc, targetting **MIPS** ):
+> gcc smlrclinuxmips.o -o smlrclinuxmips
+
+## Miscellaneous
+
+* If you dislike the annotations that the compiler puts into the assembly code that it generates, you can suppress them. Compile the compiler with the **NO_ANNOTATIONS** macro defined.
