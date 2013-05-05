@@ -53,6 +53,7 @@ The compiler is capable of compiling its own source code.
 * **#undef**
 * **#ifdef**, **#ifndef**, **#else**, **#endif**
 * **#include**, e.g. **#include "somefile"** or **#include \<somefile\>**
+* **asm("assembly code");** The inline assembly code is output verbatim to stdout.
 
 ## What features are NOT supported by Smaller C?
 
