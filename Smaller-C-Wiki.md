@@ -53,7 +53,7 @@ The compiler is capable of compiling its own source code.
 * **#undef**
 * **#ifdef**, **#ifndef**, **#else**, **#endif**
 * **#include**, e.g. **#include "somefile"** or **#include \<somefile\>**
-* **asm("assembly code");** The inline assembly code is output verbatim to stdout.
+* **asm("assembly code");** The inline assembly code is output verbatim to the output file or console.
 
 ## What features are NOT supported by Smaller C?
 
@@ -119,12 +119,12 @@ The compilation steps are pretty much the same as for x86. If you want to compil
 ## How do I run Smaller C?
 
 You invoke it like this (in DOS and Windows):
-> smlrc.exe [options] somefile.c >somefile.asm
+> smlrc.exe [options] somefile.c somefile.asm
 
 or like this (in Linux):
-> ./smlrc [options] somefile.c >somefile.asm
+> ./smlrc [options] somefile.c somefile.asm
 
-The assembly output from the compiler currently goes to the standard output, so you redirect it to an asm file.
+If you omit the second file name, the compiler will output the generated assembly code to the standard output (console).
 
 **Options**:
 * **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. This is the **default**.
