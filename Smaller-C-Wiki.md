@@ -75,6 +75,8 @@ The compiler is capable of compiling its own source code.
 * _weird_ **switch()** statements
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax
+* _Implicit int_, e.g. **main() {}** must be **int main() {}**.
+* _Implicit function declaration_, e.g. using **printf()** without first declaring it with **int printf(char*, ...);**.
 * _floating point_ arithmetic, **float**, **double**
 * _complex-valued_ arithmetic, **_Complex**, **_Imaginary**
 * **auto**, **inline**, **register**, **restrict**, **_Bool**
