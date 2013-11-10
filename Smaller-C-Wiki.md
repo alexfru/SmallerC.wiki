@@ -40,8 +40,10 @@ The compiler is capable of compiling its own source code.
 * **sizeof** _expression_, **sizeof**( _type_ )
 * global and local _declarations_ and _function prototypes_
 * **extern**
+* **static** (file scope only)
 * expression _initialization_ of _local_ variables (except arrays), e.g. **{ unsigned len = strlen("az"); }**
-* simple constant _initialization_ of _global_ variables (except arrays), e.g. **int two = 2, \*ptwo = &two; char* str = "string";** but not **int* pAfterTwo = &two + 1;**
+* simple constant _initialization_ of _global_ (file scope) variables and 1-d arrays, e.g. **int two = 2, \*ptwo = &two; int arr1[] = {1, 2, 3}; char arr2[3] = { 'a', 'b', 'c' }; char arr3[3] = "abc"; char arr4[] = "abc"; char arr5[5] = "abc"; int* arr6[] = { &two }; char* str = "string";** but not **int* pAfterTwo = &two + 1;**
+* _incomplete types/arrays_, e.g. **extern int array[][2];** or **int main(int argc, char* argv[]);**
 * _declarations_ of variables _after statements_ (C99/C++-style), e.g. **{ int a = 1; printf("a=%d\n", a); int b = 2; printf("b=%d\n", b); }**
 * _variadic_ functions with optional parameters represented as **...** similar to **printf()** (unfortunately, the **va_something** macros aren't currently supported)
 * the _compound statement_, **{}**
@@ -63,11 +65,10 @@ The compiler is capable of compiling its own source code.
 * **enum**
 * **short**, **long**, **signed** (except **signed int**), **unsigned** (except **unsigned int**)
 * **struct**, **union** and the accompanying operators **.** and **->**
-* **const**, **volatile**, **static**
+* **const**, **volatile**
 * **typedef**
-* _incomplete types/arrays_, e.g. **extern int array[];** or **char s[] = "abc";**, the array dimensions must always be specified
 * type _casts_, e.g. **int x = (int)&x;**
-* _array initialization_, e.g. **int arr[3] = {1, 2, 3};**, **char str[4] = "123";**
+* _initialization_ of _local arrays_ and of _multidimensional arrays_
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
 * the _conditional operator_, **?:**
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
@@ -93,7 +94,7 @@ The compiler is capable of compiling its own source code.
 * there are no checks for the missing **return** statement at the function end
 * there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another (this compensates the absence of type casts)
 * functions returning **char** have to zero- or sign-extend (depending on _signedness_ of **char**) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
-* Smaller C's functions do not preserve **x86** registers (other than **(e)sp**, **(e)bp**, **(e)si**, **(e)di**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented.
+* Smaller C's functions do not preserve **x86** registers (other than **(e)sp**, **(e)bp**, **(e)si**, **(e)di**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**.
 
 ## How do I compile Smaller C on/for x86?
 
