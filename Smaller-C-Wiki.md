@@ -135,6 +135,7 @@ If you omit the second file name, the compiler will output the generated assembl
 * **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate **SEGMENT** blocks.
 * **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option.
 * **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation...
+* **-use-gp** (MIPS only) This generates shorter lb/lbu/lw/sb/sw instructions with gp-register-relative addressing when reading/writing global variables.
 * **-signed-char** This makes **char** signed. This is the **default**.
 * **-unsigned-char** This makes **char** unsigned.
 * **-ctor-fxn function_name** This inserts "call \_function_name" at the beginning of the code generated for **main()**. Apparently, this is what the modern **gcc** (32-bit MinGW gcc 4.6.2) does to construct objects (C++?) and initialize some data prior to executing **main()**. It calls **__main()**. So you may need to use **-ctor-fxn __main** if you're bootstrapping Smaller C with gcc.
