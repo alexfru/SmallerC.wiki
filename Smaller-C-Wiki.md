@@ -30,9 +30,9 @@ The compiler is capable of compiling its own source code.
 * character constants, e.g. **'a'**, **'\''**, **'\n'**, **'\0'**, **'\x41'**
 * string literals, e.g. **"string"** (with concatenation of adjacent string literals: **"str" "ing"** is equivalent to **"string"**; concatenation doesn't fully work when one of the adjacent strings is the result of expansion of a macro or of inclusion of a file)
 * **void**
-* **char** (signed by default, can be changed to unsigned)
-* **int**
-* **unsigned int**
+* **char** (signed by default, can be changed to unsigned via a command-line option)
+* **signed char**, **unsigned char**
+* **int**, **unsigned int**
 * _functions_
 * _arrays_ (including multidimensional) and _pointers_ of/to each other and of/to the above
 * _expressions_
@@ -63,9 +63,9 @@ The compiler is capable of compiling its own source code.
 * most constant _prefixes_ and _suffixes_ (e.g. **L**, **F**), e.g. **20L**
 * _wide_ characters and _wide_ string literals, e.g. **L'a'**, **L"string"**
 * **enum**
-* **short**, **long**, **signed** (except **signed int**), **unsigned** (except **unsigned int**)
+* **short**, **long**
 * **struct**, **union** and the accompanying operators **.** and **->**
-* **const**, **volatile**
+* **const**, **volatile** (everything is de facto volatile)
 * **typedef**
 * type _casts_, e.g. **int x = (int)&x;**
 * _initialization_ of _local arrays_ and of _multidimensional arrays_
