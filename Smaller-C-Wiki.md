@@ -75,9 +75,8 @@ The compiler is capable of compiling its own source code.
 * **goto**
 * _weird_ **switch()** statements
 * _variable-length arrays_ (AKA **VLAs**)
-* K&R syntax
+* K&R syntax, e.g. **int add(a, b) int a; int b; { return a + b; }**
 * _Implicit int_, e.g. **main() {}** must be **int main() {}**.
-* _Implicit function declaration_, e.g. using **printf()** without first declaring it with **extern int printf(char*, ...);**.
 * _floating point_ arithmetic, **float**, **double**
 * _complex-valued_ arithmetic, **_Complex**, **_Imaginary**
 * **auto**, **inline**, **register**, **restrict**, **_Bool**
@@ -91,12 +90,11 @@ The compiler is capable of compiling its own source code.
 * 16-bit versions of the compiler may not compile your C code into 32-bit assembly code because all constants and computations are limited to 16 bits in this scenario and constant subexpression folding is disabled to avoid constant truncation at compile time
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**
-* **void f(void(void));** will not compile. Use **void f(void(*)(void));** or **void f(void pf(void));** instead.
 * **int i = 2 || 1 / 0;** will not compile.
 * there are no checks for the missing **return** statement at the end of the function
 * there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another (this compensates the absence of type casts)
 * unlike in many other compilers, **extern void foo(void);** doesn't work the same way as **void foo(void);**. You should really use the former for functions defined externally, that is, in other translation units (AKA source files), and the latter for functions defined later within the same translation unit (file). The reason is that NASM does not treat undefined symbols as externally defined (the case of **void foo(void);**) but it does check for symbol redefinition (the case of **extern void foo(void); void foo(void) { return; }**).
-* functions returning **char** have to zero- or sign-extend (depending on _signedness_ of **char**) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
+* functions returning **char**, **signed char** and **unsigned char** have to zero- or sign-extend (depending on _signedness_ of the particular **char** type) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
 * Smaller C's functions do not preserve **x86** registers (other than **(e)sp**, **(e)bp**, **(e)si**, **(e)di**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**, e.g. as the very first thing in a callback function you could do **asm("push ebx\npush ecx\npush edx");** and then just before returning from it do the complementary **asm("pop edx\npop ecx\npop ebx");**.
 
 ## How do I compile Smaller C on/for x86?
@@ -145,6 +143,7 @@ If you omit the second file name, the compiler will output the generated assembl
 * **-no-leading-underscore** (x86 only; default for **MIPS** ) This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This is useful for compilation using the **ELF** format in **Linux**.
 * **-I dir** This adds a directory to the include file search path. Can be repeated multiple times. Required for inclusion of system headers using angle brackets, e.g. **#include \<stdio.h\>**.
 * **-D macro[=expansion text]** This defines a macro. When the **=expansion text** part is omitted, the macro is defined as **1**. Can be repeated multiple times.
+* **-verbose** will cause printing of the names of the functions being compiled and warnings
 
 ## How do I compile Smaller C with itself?
 
