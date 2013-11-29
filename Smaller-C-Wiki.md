@@ -90,7 +90,6 @@ The compiler is capable of compiling its own source code.
 * 16-bit versions of the compiler may not compile your C code into 32-bit assembly code because all constants and computations are limited to 16 bits in this scenario and constant subexpression folding is disabled to avoid constant truncation at compile time
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**
-* **int i = 2 || 1 / 0;** will not compile.
 * there are no checks for the missing **return** statement at the end of the function
 * there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another (this compensates the absence of type casts)
 * unlike in many other compilers, **extern void foo(void);** doesn't work the same way as **void foo(void);**. You should really use the former for functions defined externally, that is, in other translation units (AKA source files), and the latter for functions defined later within the same translation unit (file). The reason is that NASM does not treat undefined symbols as externally defined (the case of **void foo(void);**) but it does check for symbol redefinition (the case of **extern void foo(void); void foo(void) { return; }**).
