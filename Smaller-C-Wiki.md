@@ -42,7 +42,7 @@ The compiler is capable of compiling its own source code.
 * **extern**
 * **static** (file scope only)
 * expression _initialization_ of _local_ variables (except arrays), e.g. **{ unsigned len = strlen("az"); }**
-* simple constant _initialization_ of _global_ (file scope) variables and 1-d arrays, e.g. **int two = 2, \*ptwo = &two; int arr1[] = {1, 2, 3}; char arr2[3] = { 'a', 'b', 'c' }; char arr3[3] = "abc"; char arr4[] = "abc"; char arr5[5] = "abc"; int* arr6[] = { &two }; char* str = "string";** but not **int* pAfterTwo = &two + 1;**
+* simple constant _initialization_ of _global_ (file scope) variables and 1-d arrays, e.g. **int two = 2, \*ptwo = &two; int arr1[] = {1, 2, 3}; char arr2[3] = { 'a', 'b', 'c' }; char arr3[3] = "abc"; char arr4[] = "abc"; char arr5[5] = "abc"; int* arr6[] = { &two }; char* str = "string"; char* colors[] = { "red", "green", "blue" };** but not **int* pAfterTwo = &two + 1;**
 * _incomplete types/arrays_, e.g. **extern int array[][2];** or **int main(int argc, char* argv[]);**
 * _declarations_ of variables _after statements_ (C99/C++-style), e.g. **{ int a = 1; printf("a=%d\n", a); int b = 2; printf("b=%d\n", b); }**
 * _variadic_ functions with optional parameters represented as **...** similar to **printf()** (unfortunately, the **va_something** macros aren't currently supported)
