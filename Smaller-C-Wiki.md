@@ -206,5 +206,5 @@ or (for Linux gcc, targetting **MIPS** ):
 
 ## Miscellaneous
 
-* If you dislike the annotations that the compiler puts into the assembly code that it generates, you can suppress them. Compile the compiler with the **NO_ANNOTATIONS** macro defined.
-* You can disable the preprocessor by compiling SmallerC with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor. This will also save some code and data space.
+* If you dislike the annotations that the compiler puts into the assembly code that it generates, you can suppress them. Compile the compiler with the **NO_ANNOTATIONS** macro defined. This will also reduce the size of the compiler.
+* You can disable the preprocessor by compiling Smaller C with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor. This will also reduce the size of the compiler.
