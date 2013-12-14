@@ -48,6 +48,7 @@ The compiler is capable of compiling its own source code.
 * _variadic_ functions with optional parameters represented as **...** similar to **printf()** (unfortunately, the **va_something** macros aren't currently supported)
 * the _compound statement_, **{}**
 * **if**, **else**
+* **goto**
 * **while**, **do**, **for** (C89-style, without variable declaration as in **for(int i=0;;)**), **break**, **continue**
 * **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff)
 * **return**
@@ -65,14 +66,13 @@ The compiler is capable of compiling its own source code.
 * **enum**
 * **short**, **long**
 * **struct**, **union** and the accompanying operators **.** and **->**
-* **const**, **volatile** (everything is de facto volatile)
+* **const**, **volatile** (everything is de facto volatile-ish)
 * **typedef**
 * type _casts_, e.g. **int x = (int)&x;**
 * _initialization_ of _local arrays_ and of _multidimensional arrays_
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
 * the _conditional operator_, **?:**
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
-* **goto**
 * _weird_ **switch()** statements
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax, e.g. **int add(a, b) int a; int b; { return a + b; }**
@@ -130,10 +130,13 @@ or like this (in Linux):
 If you omit the second file name, the compiler will output the generated assembly code to the standard output (console).
 
 **Options**:
-* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. This is the **default**.
-* **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate **SEGMENT** blocks.
+* **-seg16t** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. The segment declarations are compatible with 16-bit Borland/Turbo C/C++ compilers/linkers. This is the **default**.
+* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks.
+* **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks.
 * **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option.
 * **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation...
+* **-no-externs** suppresses generation of **global** and **extern**. This may be useful when compiling one or more C files into one or more assembly files, concatenating all the assembly files into one and assembling it directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option).
+* **-label &lt;number&gt;** takes the initial number (non-negative integer; without the angle brackets) for numbered labels in the generated assembly code. Again, this may be useful when compiling one or more C files into assembly code and assembling it (possibly, after concatenation of multiple assembly files into one) as a single assembly file directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option). The generated assembly has at its end the **Next label:** string followed by the label number that can be safely used as an input into **-label**. This lets you get unique numbered labels in the output of multiple runs of the compiler. Beware, **static** variables and functions will collide in concatenated assembly files if the same name is declared more than once. This option is to be used together with **-no-externs**.
 * **-use-gp** (MIPS only) This generates shorter lb/lbu/lw/sb/sw instructions with gp-register-relative addressing when reading/writing global variables.
 * **-signed-char** This makes **char** signed. This is the **default**.
 * **-unsigned-char** This makes **char** unsigned.
