@@ -83,8 +83,8 @@ The compiler is capable of compiling its own source code.
 
 ## Calling conventions
 
-* x86: stack-based calling convention: the caller cleans up the stack, the return value is in **(e)ax**.
-* MIPS: standard stack-based calling convention: the first 4 params go into **a0**-**a3** (stack space is always reserved for the first 4 params (even if none passed) as if they were passed on the stack), the rest go onto the stack, the return value is in **v0**.
+* x86: stack-based calling convention: all parameters go onto the stack (order: the first parameter is on top of the stack), the caller cleans up the stack after the call, the return value is in **(e)ax**.
+* MIPS: standard stack-based calling convention: the first 4 params go into **a0**-**a3** (stack space is always reserved for the first 4 params (even if none passed) as if they were passed on the stack), the rest go onto the stack (order: the first parameter, if it was pushed, would appear on top of the stack), the caller cleans up the stack after the call, the return value is in **v0**.
 
 ## What limitations does Smaller C have?
 
