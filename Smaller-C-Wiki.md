@@ -36,7 +36,7 @@ The compiler is capable of compiling its own source code.
 * _functions_
 * _arrays_ (including multidimensional) and _pointers_ of/to each other and of/to the above
 * _expressions_
-* all "normal" _operators_ (except **?:** and except **.** and **->** because structures aren't currently supported)
+* all "normal" _operators_ (except **.** and **->** because structures aren't currently supported)
 * **sizeof** _expression_, **sizeof**( _type_ )
 * global and local _declarations_ and _function prototypes_
 * **extern**
@@ -71,7 +71,6 @@ The compiler is capable of compiling its own source code.
 * type _casts_, e.g. **int x = (int)&x;**
 * _initialization_ of _local arrays_ and of _multidimensional arrays_
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
-* the _conditional operator_, **?:**
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
 * _weird_ **switch()** statements
 * _variable-length arrays_ (AKA **VLAs**)
@@ -82,9 +81,15 @@ The compiler is capable of compiling its own source code.
 * **auto**, **inline**, **register**, **restrict**, **_Bool**
 * probably, whatever I've forgotten to mention
 
+## Calling conventions
+
+* x86: stack-based calling convention: the caller cleans up the stack, the return value is in **(e)ax**.
+* MIPS: standard stack-based calling convention: the first 4 params go into **a0**-**a3** (stack space is always reserved for the first 4 params (even if none passed) as if they were passed on the stack), the rest go onto the stack, the return value is in **v0**.
+
 ## What limitations does Smaller C have?
 
-* Smaller C does not have its own standard C library currently
+* Error and warning messages emitted by Smaller C indicate approximate error location in the source file. For example, an error at 7:15 would mean that the error is on line 7 in position 15 or before position 15, most probably somewhere in the declaration or expression ending at 7:15
+* Smaller C does not provide a standard C library currently
 * in the generated code, **CHAR_BIT** = 8, IOW, chars are 8-bit
 * in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported
 * 16-bit versions of the compiler may not compile your C code into 32-bit assembly code because all constants and computations are limited to 16 bits in this scenario and constant subexpression folding is disabled to avoid constant truncation at compile time
@@ -153,19 +158,19 @@ First, **compile** Smaller C using your favorite C compiler into e.g. smlrc.exe.
 
 Next, **compile** it to assembly code using
 either (for Turbo C++ 1.01)
-> smlrc.exe smlrc.c >smlrctc.asm
+> smlrc.exe smlrc.c smlrctc.asm
 
 or (for DJGPP gcc)
-> smlrc.exe -seg32 smlrc.c >smlrcdj.asm
+> smlrc.exe -seg32 smlrc.c smlrcdj.asm
 
 or (for MinGW gcc)
-> smlrc.exe -ctor-fxn __main -seg32 smlrc.c >smlrcmingw.asm
+> smlrc.exe -ctor-fxn __main -seg32 smlrc.c smlrcmingw.asm
 
 or (for Linux gcc):
-> ./smlrc -no-leading-underscore -seg32 smlrc.c >smlrclinux.asm
+> ./smlrc -no-leading-underscore -seg32 smlrc.c smlrclinux.asm
 
-or (for Linux gcc, targetting **MIPS** ):
-> ./smlrc -D MIPS smlrc.c >smlrclinuxmips.s
+or (for Linux gcc, targeting **MIPS** ):
+> ./smlrc -D MIPS smlrc.c smlrclinuxmips.s
 
 Avoid using **-seg32** and **-flat32** options when invoking 16-bit versions of Smaller C. Your code likely won't compile.
 
@@ -182,10 +187,10 @@ or (for MinGW and other gcc's)
 or
 > nasm -f elf smlrclinux.asm -o smlrclinux.o
 
-or (for Linux gcc, targetting **MIPS** ):
+or (for Linux gcc, targeting **MIPS** ):
 > gcc -c smlrclinuxmips.s -o smlrclinuxmips.o
 
-or alternatively (for Linux GNU as, targetting **MIPS** ):
+or alternatively (for Linux GNU as, targeting **MIPS** ):
 > as -N smlrclinuxmips.s -o smlrclinuxmips.o
 
 Finally, **link** the object file with your "favorite" compiler's standard library using
@@ -201,8 +206,16 @@ or (for MinGW and other gcc's)
 or
 > gcc smlrclinux.o -o smlrclinux
 
-or (for Linux gcc, targetting **MIPS** ):
+or (for Linux gcc, targeting **MIPS** ):
 > gcc smlrclinuxmips.o -o smlrclinuxmips
+
+**ALSO**, you can now (re)compile Smaller C into a **16-bit DOS .EXE** with a precompiled/crosscompiled Smaller C, say smlrc.exe, and NASM, **without any linker**, like this:
+
+> smlrc.exe -seg16 -no-externs lbdos.c lbdos.asm
+
+> smlrc.exe -seg16 -no-externs -label 1001 smlrc.c smlrc.asm
+
+> nasm -f bin smlrcdos.asm -o smlrcdos.exe
 
 ## Miscellaneous
 
