@@ -38,6 +38,7 @@ The compiler is capable of compiling its own source code.
 * _expressions_
 * all "normal" _operators_ (except **.** and **->** because structures aren't currently supported)
 * **sizeof** _expression_, **sizeof**( _type_ )
+* type _casts_, e.g. **int x = (int)&x;**
 * global and local _declarations_ and _function prototypes_
 * **extern**
 * **static** (file scope only)
@@ -68,7 +69,6 @@ The compiler is capable of compiling its own source code.
 * **struct**, **union** and the accompanying operators **.** and **->**
 * **const**, **volatile** (everything is de facto volatile-ish)
 * **typedef**
-* type _casts_, e.g. **int x = (int)&x;**
 * _initialization_ of _local arrays_ and of _multidimensional arrays_
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
@@ -96,7 +96,7 @@ The compiler is capable of compiling its own source code.
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**
 * there are no checks for the missing **return** statement at the end of the function
-* there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another (this compensates the absence of type casts)
+* there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another
 * unlike in many other compilers, **extern void foo(void);** doesn't work the same way as **void foo(void);**. You should really use the former for functions defined externally, that is, in other translation units (AKA source files), and the latter for functions defined later within the same translation unit (file). The reason is that NASM does not treat undefined symbols as externally defined (the case of **void foo(void);**) but it does check for symbol redefinition (the case of **extern void foo(void); void foo(void) { return; }**).
 * functions returning **char**, **signed char** and **unsigned char** have to zero- or sign-extend (depending on _signedness_ of the particular **char** type) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
 * Smaller C's functions do not preserve **x86** registers (other than **(e)sp**, **(e)bp**, **(e)si**, **(e)di**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**, e.g. as the very first thing in a callback function you could do **asm("push ebx\npush ecx\npush edx");** and then just before returning from it do the complementary **asm("pop edx\npop ecx\npop ebx");**.
