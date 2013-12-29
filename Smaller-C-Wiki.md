@@ -20,7 +20,7 @@ The compiler is capable of compiling its own source code.
 
 * I always wanted to write one, to see what it takes and how it is and I have now got enough knowledge and time to finally do it
 * It's a good programming exercise and the project is small enough to be manageable by one person and be functional in just a few months (in comparison, I haven't yet been able to finish my OS project. I think, it is just a little to big for me)
-* There are a number of old implementations of small C by Ron Cain, James Hendrix and others which I could have used as a foundation, but I wanted something less limited, something supporting modern C syntax and both 16-bit and 32-bit x86 targets and still fitting into 64-128 KB of RAM for code and data and being self-compilable (which is why there no external lexers and parsers used)
+* There are a number of old implementations of small C by Ron Cain, James Hendrix and others which I could have used as a foundation, but I wanted something less limited, something supporting modern C syntax and both 16-bit and 32-bit x86 targets and still fitting into 64-128 KB of RAM for code and data and being self-compilable (which is why there are no external lexers and parsers used)
 * It's fun!
 
 ## What features are supported by Smaller C?
@@ -91,12 +91,12 @@ The compiler is capable of compiling its own source code.
 * Error and warning messages emitted by Smaller C indicate approximate error location in the source file. For example, an error at 7:15 would mean that the error is on line 7 in position 15 or before position 15, most probably somewhere in the declaration or expression ending at 7:15
 * Smaller C does not provide a standard C library currently
 * in the generated code, **CHAR_BIT** = 8, IOW, chars are 8-bit
-* in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported
+* in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** memory model, more on this later)
 * 16-bit versions of the compiler may not compile your C code into 32-bit assembly code because all constants and computations are limited to 16 bits in this scenario and constant subexpression folding is disabled to avoid constant truncation at compile time
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
-* there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**
+* there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**. The first matching label will be taken.
 * there are no checks for the missing **return** statement at the end of the function
-* there are no type checks in the assignment operator **=** and in function parameter passing and values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another
+* there are no type checks in the assignment operator **=** and in function parameter passing. Values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another
 * unlike in many other compilers, **extern void foo(void);** doesn't work the same way as **void foo(void);**. You should really use the former for functions defined externally, that is, in other translation units (AKA source files), and the latter for functions defined later within the same translation unit (file). The reason is that NASM does not treat undefined symbols as externally defined (the case of **void foo(void);**) but it does check for symbol redefinition (the case of **extern void foo(void); void foo(void) { return; }**).
 * functions returning **char**, **signed char** and **unsigned char** have to zero- or sign-extend (depending on _signedness_ of the particular **char** type) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
 * Smaller C's functions do not preserve **x86** registers (other than **(e)sp**, **(e)bp**, **(e)si**, **(e)di**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**, e.g. as the very first thing in a callback function you could do **asm("push ebx\npush ecx\npush edx");** and then just before returning from it do the complementary **asm("pop edx\npop ecx\npop ebx");**.
@@ -140,6 +140,7 @@ If you omit the second file name, the compiler will output the generated assembl
 * **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks.
 * **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option.
 * **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation...
+* **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* modes (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to 32KB of code size. These limitations should not pose problems normally.
 * **-no-externs** suppresses generation of **global** and **extern**. This may be useful when compiling one or more C files into one or more assembly files, concatenating all the assembly files into one and assembling it directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option).
 * **-label &lt;number&gt;** takes the initial number (non-negative integer; without the angle brackets) for numbered labels in the generated assembly code. Again, this may be useful when compiling one or more C files into assembly code and assembling it (possibly, after concatenation of multiple assembly files into one) as a single assembly file directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option). The generated assembly has at its end the **Next label:** string followed by the label number that can be safely used as an input into **-label**. This lets you get unique numbered labels in the output of multiple runs of the compiler. Beware, **static** variables and functions will collide in concatenated assembly files if the same name is declared more than once. This option is to be used together with **-no-externs**.
 * **-use-gp** (MIPS only) This generates shorter lb/lbu/lw/sb/sw instructions with gp-register-relative addressing when reading/writing global variables.
@@ -172,9 +173,9 @@ or (for Linux gcc):
 or (for Linux gcc, targeting **MIPS** ):
 > ./smlrc -D MIPS smlrc.c smlrclinuxmips.s
 
-Avoid using **-seg32** and **-flat32** options when invoking 16-bit versions of Smaller C. Your code likely won't compile.
+**Note**: If you have compiled Smaller C with a compiler that implements ints as 16-bit (or smaller than 32-bit), Smaller C won't be able to compile code with the **-seg32**, **-flat32** and **-huge** options.
 
-Then **assemble** the resultant assembly code using
+Then **assemble** (you'll need **NASM 2.03** or better) the resultant assembly code using
 either (for Turbo C++ 1.01)
 > nasm.exe -f obj smlrctc.asm -o smlrctc.obj
 
@@ -215,7 +216,17 @@ or (for Linux gcc, targeting **MIPS** ):
 
 > smlrc.exe -seg16 -no-externs -label 1001 smlrc.c smlrc.asm
 
-> nasm -f bin smlrcdos.asm -o smlrcdos.exe
+> nasm -f bin smlrc16.asm -o smlrc16.exe
+
+The above will produce a DOS executable not supporting the **-seg32**, **-flat32** and **-huge** options. If you need 32-bit support in Smaller C for DOS, you can compile it like this instead:
+
+> smlrc.exe -huge -no-externs lbdos.c lbdos.asm
+
+> smlrc.exe -huge -no-externs -label 1001 smlrc.c smlrc.asm
+
+> nasm -f bin smlrchg.asm -o smlrchg.exe
+
+**Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16** or **-seg16t**), you may want to compile it with the **NO_ANNOTATIONS** macro defined. To further reduce the code and data sizes, compile with the **NO_PREPROCESSOR** macro defined (you'll need an external preprocessor if you use this macro). To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
 
 ## Miscellaneous
 
