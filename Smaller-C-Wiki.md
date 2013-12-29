@@ -51,7 +51,7 @@ The compiler is capable of compiling its own source code.
 * **if**, **else**
 * **goto**
 * **while**, **do**, **for** (C89-style, without variable declaration as in **for(int i=0;;)**), **break**, **continue**
-* **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff)
+* **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff like [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
 * **return**
 * **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
 * **#undef**
@@ -72,7 +72,7 @@ The compiler is capable of compiling its own source code.
 * _initialization_ of _local arrays_ and of _multidimensional arrays_
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
-* _weird_ **switch()** statements
+* _weird_ **switch()** statements (e.g. [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax, e.g. **int add(a, b) int a; int b; { return a + b; }**
 * _Implicit int_, e.g. **main() {}** must be **int main() {}**.
