@@ -92,7 +92,7 @@ The compiler is capable of compiling its own source code.
 * Smaller C does not provide a standard C library currently
 * in the generated code, **CHAR_BIT** = 8, IOW, chars are 8-bit
 * in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** memory model, more on this later)
-* 16-bit versions of the compiler may not compile your C code into 32-bit assembly code because all constants and computations are limited to 16 bits in this scenario and constant subexpression folding is disabled to avoid constant truncation at compile time
+* 16-bit versions of the compiler (except if compiled with the **-huge** option) will not compile your C code into 32-bit assembly
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**. The first matching label will be taken.
 * there are no checks for the missing **return** statement at the end of the function
