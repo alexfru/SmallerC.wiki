@@ -19,7 +19,7 @@ The compiler is capable of compiling its own source code.
 ## Why yet another compiler?
 
 * I always wanted to write one, to see what it takes and how it is and I have now got enough knowledge and time to finally do it
-* It's a good programming exercise and the project is small enough to be manageable by one person and be functional in just a few months (in comparison, I haven't yet been able to finish my OS project. I think, it is just a little to big for me)
+* It's a good programming exercise and the project is small enough to be manageable by one person and be functional in just a few months (in comparison, I haven't yet been able to finish my OS project. I think, it is just a little too big for me)
 * There are a number of old implementations of small C by Ron Cain, James Hendrix and others which I could have used as a foundation, but I wanted something less limited, something supporting modern C syntax and both 16-bit and 32-bit x86 targets and still fitting into 64-128 KB of RAM for code and data and being self-compilable (which is why there are no external lexers and parsers used)
 * It's fun!
 
@@ -46,6 +46,7 @@ The compiler is capable of compiling its own source code.
 * simple constant _initialization_ of _global_ (file scope) variables and 1-d arrays, e.g. **int two = 2, \*ptwo = &two; int arr1[] = {1, 2, 3}; char arr2[3] = { 'a', 'b', 'c' }; char arr3[3] = "abc"; char arr4[] = "abc"; char arr5[5] = "abc"; int* arr6[] = { &two }; char* str = "string"; char* colors[] = { "red", "green", "blue" };** but not **int* pAfterTwo = &two + 1;**
 * _incomplete types/arrays_, e.g. **extern int array[][2];** or **int main(int argc, char* argv[]);**
 * _declarations_ of variables _after statements_ (C99/C++-style), e.g. **{ int a = 1; printf("a=%d\n", a); int b = 2; printf("b=%d\n", b); }**
+* _implicit function declarations_, e.g. you can call printf() without first declaring it or including stdio.h
 * _variadic_ functions with optional parameters represented as **...** similar to **printf()** (unfortunately, the **va_something** macros aren't currently supported)
 * the _compound statement_, **{}**
 * **if**, **else**
