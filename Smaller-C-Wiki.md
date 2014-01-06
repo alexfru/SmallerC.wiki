@@ -214,7 +214,7 @@ or (for Linux gcc, targeting **MIPS** ):
 
 **ALSO**, you can now (re)compile Smaller C into a **16-bit DOS .EXE** with a precompiled/crosscompiled Smaller C, say smlrc.exe, and NASM, **without any linker**, like this:
 
-> smlrc.exe -seg16 -no-externs lbdos.c lbdos.asm
+> smlrc.exe -seg16 -no-externs lb.c lb.asm
 
 > smlrc.exe -seg16 -no-externs -label 1001 smlrc.c smlrc.asm
 
@@ -222,11 +222,21 @@ or (for Linux gcc, targeting **MIPS** ):
 
 The above will produce a DOS executable not supporting the **-seg32**, **-flat32** and **-huge** options. If you need 32-bit support in Smaller C for DOS, you can compile it like this instead:
 
-> smlrc.exe -huge -no-externs lbdos.c lbdos.asm
+> smlrc.exe -huge -no-externs lb.c lb.asm
 
 > smlrc.exe -huge -no-externs -label 1001 smlrc.c smlrc.asm
 
 > nasm -f bin smlrchg.asm -o smlrchg.exe
+
+Similarly, you can now (re)compile Smaller C into a **32-bit Windows .EXE** with a precompiled/crosscompiled Smaller C, say smlrc.exe, and NASM, **without any linker**, like this:
+
+> smlrc -seg32 -no-externs -D _WIN32 lb.c lb.asm
+
+> smlrc -seg32 -no-externs -label 1001 smlrc.c smlrc.asm
+
+> nasm -f bin mzstub.asm -o mzstub.bin
+
+> nasm -f bin smlrcw.asm -o smlrcw.exe
 
 **Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16** or **-seg16t**), you may want to compile it with the **NO_ANNOTATIONS** macro defined. To further reduce the code and data sizes, compile with the **NO_PREPROCESSOR** macro defined (you'll need an external preprocessor if you use this macro). To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
 
