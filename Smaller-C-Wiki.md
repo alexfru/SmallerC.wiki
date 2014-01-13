@@ -126,7 +126,7 @@ The compilation steps are pretty much the same as for x86. If you want to compil
 
 > gcc -Wall -Wextra -DMIPS -O2 smlrc.c -o smlrc
 
-If you want to compile Smaller C for RetroBSD (MIPS), you can do it like so:
+If you want to compile Smaller C for RetroBSD (MIPS), you can do it like so (you'll need the [ice2aout](https://github.com/alexfru/icacheMips) tool):
 
 > pic32-gcc -nostdinc -nostartfiles -ffreestanding -nostdlib -nodefaultlibs -mno-peripheral-libs -X -T smlrcrb.ld -DNO_ANNOTATIONS -DNO_PREPROCESSOR -D__SMALLER_C__ -D__SMALLER_C_SCHAR__ -D__SMALLER_C_32__ -D_RETROBSD -DMIPS smlrcrb.s lb.c smlrc.c -O2 -o smlrcrb.elf
 
