@@ -19,7 +19,7 @@ The compiler is capable of compiling its own source code.
 ## Why yet another compiler?
 
 * I always wanted to write one, to see what it takes and how it is and I have now got enough knowledge and time to finally do it
-* It's a good programming exercise and the project is small enough to be manageable by one person and be functional in just a few months (in comparison, I haven't yet been able to finish my OS project. I think, it is just a little too big for me)
+* It's a good programming exercise and the project is small enough to be manageable by one person and to be functional in just a few months (in comparison, I haven't yet been able to finish my OS project. I think, it is just a little too big for me)
 * There are a number of old implementations of small C by Ron Cain, James Hendrix and others which I could have used as a foundation, but I wanted something less limited, something supporting modern C syntax and both 16-bit and 32-bit x86 targets and still fitting into 64-128 KB of RAM for code and data and being self-compilable (which is why there are no external lexers and parsers used)
 * It's fun!
 
@@ -126,6 +126,14 @@ The compilation steps are pretty much the same as for x86. If you want to compil
 
 > gcc -Wall -Wextra -DMIPS -O2 smlrc.c -o smlrc
 
+If you want to compile Smaller C for RetroBSD (MIPS), you can do it like so:
+
+> pic32-gcc -nostdinc -nostartfiles -ffreestanding -nostdlib -nodefaultlibs -mno-peripheral-libs -X -T smlrcrb.ld -DNO_ANNOTATIONS -DNO_PREPROCESSOR -D__SMALLER_C__ -D__SMALLER_C_SCHAR__ -D__SMALLER_C_32__ -D_RETROBSD -DMIPS smlrcrb.s lb.c smlrc.c -O2 -o smlrcrb.elf
+
+> ice2aout smlrcrb.elf smlrc
+
+> chmod 775 smlrc
+
 ## How do I run Smaller C?
 
 You invoke it like this (in DOS and Windows):
@@ -142,7 +150,7 @@ If you omit the second file name, the compiler will output the generated assembl
 * **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks.
 * **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option.
 * **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation...
-* **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* modes (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to 32KB of code size. These limitations should not pose problems normally.
+* **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* mode (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. With this model you can have more than 64KB of code and more than 64KB of data. Individual data objects can be larger than 64KB as well (e.g. you can have large arrays). You're only limited by the amount of free "conventional" memory in DOS (e.g. up to some 500KB). Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to 32KB of code size. These limitations should not pose problems normally.
 * **-no-externs** suppresses generation of **global** and **extern**. This may be useful when compiling one or more C files into one or more assembly files, concatenating all the assembly files into one and assembling it directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option).
 * **-label &lt;number&gt;** takes the initial number (non-negative integer; without the angle brackets) for numbered labels in the generated assembly code. Again, this may be useful when compiling one or more C files into assembly code and assembling it (possibly, after concatenation of multiple assembly files into one) as a single assembly file directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option). The generated assembly has at its end the **Next label number:** string followed by the label number that can be safely used as an input into **-label**. This lets you get unique numbered labels in the output of multiple runs of the compiler. Beware, **static** variables and functions will collide in concatenated assembly files if the same name is declared more than once. This option is to be used together with **-no-externs**.
 * **-use-gp** (MIPS only) This generates shorter lb/lbu/lw/sb/sw instructions with gp-register-relative addressing when reading/writing global variables.
@@ -237,6 +245,16 @@ Similarly, you can now (re)compile Smaller C into a **32-bit Windows .EXE** with
 > nasm -f bin mzstub.asm -o mzstub.bin
 
 > nasm -f bin smlrcw.asm -o smlrcw.exe
+
+Likewise, you can now (re)compile Smaller C into a **32-bit Linux ELF executable** with a precompiled/crosscompiled Smaller C, say smlrc, and NASM, **without any linker**, like this:
+
+> smlrc -seg32 -no-externs -D _LINUX lb.c lb.asm
+
+> smlrc -seg32 -no-externs -label 1001 smlrc.c smlrc.asm
+
+> nasm -f bin smlrcl.asm -o smlrcl
+
+> chmod 775 smlrcl
 
 **Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16** or **-seg16t**), you may want to compile it with the **NO_ANNOTATIONS** macro defined. To further reduce the code and data sizes, compile with the **NO_PREPROCESSOR** macro defined (you'll need an external preprocessor if you use this macro). To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
 
