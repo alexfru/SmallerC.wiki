@@ -33,10 +33,11 @@ The compiler is capable of compiling its own source code.
 * **char** (signed by default, can be changed to unsigned via a command-line option)
 * **signed char**, **unsigned char**
 * **int**, **unsigned int**
+* **struct**, **union** (can only be passed to and returned from functions "by reference", not by value; can't be explicitly initialized at declaration time via **= { initializer(s) }**)
 * _functions_
 * _arrays_ (including multidimensional) and _pointers_ of/to each other and of/to the above
 * _expressions_
-* all "normal" _operators_ (except **.** and **->** because structures aren't currently supported)
+* all _operators_
 * **sizeof** _expression_, **sizeof**( _type_ )
 * type _casts_, e.g. **int x = (int)&x;**
 * global and local _declarations_ and _function prototypes_
@@ -68,19 +69,20 @@ The compiler is capable of compiling its own source code.
 * _wide_ characters and _wide_ string literals, e.g. **L'a'**, **L"string"**
 * **enum**
 * **short**, **long**
-* **struct**, **union** and the accompanying operators **.** and **->**
-* **const**, **volatile** (everything is de facto volatile-ish)
+* structure/union _bit-fields_ and _flexible array members_
 * **typedef**
-* _initialization_ of _local arrays_ and of _multidimensional arrays_
+* **const**, **volatile** are ignored (everything is de facto volatile-ish)
+* _initialization_ (via **= { initalizer(s) }**) of _local arrays_, _multidimensional arrays_, _structures_ and _unions_
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
 * _weird_ **switch()** statements (e.g. [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax, e.g. **int add(a, b) int a; int b; { return a + b; }**
-* _Implicit int_, e.g. **main() {}** must be **int main() {}**.
+* _Implicit int_, e.g. **main(void) {}** must be **int main(void) {}** and **static x = 1; const y = 2;** must be **static int x = 1; const int y = 2;**.
 * _floating point_ arithmetic, **float**, **double**
 * _complex-valued_ arithmetic, **_Complex**, **_Imaginary**
-* **auto**, **inline**, **register**, **restrict**, **_Bool**
+* **auto**, **register**, **restrict** are ignored
+* **inline**, **_Bool**
 * probably, whatever I've forgotten to mention
 
 ## Calling conventions
@@ -98,10 +100,10 @@ The compiler is capable of compiling its own source code.
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**. The first matching label will be taken.
 * there are no checks for the missing **return** statement at the end of the function
-* there are no type checks in the assignment operator **=** and in function parameter passing. Values of types **char**, **int**, **void***, **_type_*** can be assigned to one another or passed as one another or returned as one another
+* there are no type checks in the assignment operator **=** and in function parameter passing. Values of types **char**, **int**, **void***, **struct someTag***, **_type_***, etc can be freely assigned to one another or passed as one another or returned as one another
 * unlike in many other compilers, **extern void foo(void);** doesn't work the same way as **void foo(void);**. You should really use the former for functions defined externally, that is, in other translation units (AKA source files), and the latter for functions defined later within the same translation unit (file). The reason is that NASM does not treat undefined symbols as externally defined (the case of **void foo(void);**) but it does check for symbol redefinition (the case of **extern void foo(void); void foo(void) { return; }**).
 * functions returning **char**, **signed char** and **unsigned char** have to zero- or sign-extend (depending on _signedness_ of the particular **char** type) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
-* Smaller C's functions do not preserve **x86** registers (other than **(e)sp**, **(e)bp**, **(e)si**, **(e)di**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**, e.g. as the very first thing in a callback function you could do **asm("push ebx\npush ecx\npush edx");** and then just before returning from it do the complementary **asm("pop edx\npop ecx\npop ebx");**.
+* Smaller C's functions do not preserve **x86** registers (other than **(e)sp** and **(e)bp**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**, e.g. as the very first thing in a callback function you could do **asm("push ebx\npush ecx\npush edx\npush esi\npush edi");** and then just before returning from it do the complementary **asm("pop edi\npop esi\npop edx\npop ecx\npop ebx");**.
 
 ## How do I compile Smaller C on/for x86?
 
@@ -126,9 +128,9 @@ The compilation steps are pretty much the same as for x86. If you want to compil
 
 > gcc -Wall -Wextra -DMIPS -O2 smlrc.c -o smlrc
 
-If you want to compile Smaller C for RetroBSD (MIPS), you can do it like so (you'll need the [ice2aout](https://github.com/alexfru/icacheMips) tool):
+If you want to compile Smaller C for [RetroBSD (MIPS)](http://retrobsd.org/), you can do it like so (you'll need the [ice2aout](https://github.com/alexfru/icacheMips) tool):
 
-> pic32-gcc -nostdinc -nostartfiles -ffreestanding -nostdlib -nodefaultlibs -mno-peripheral-libs -X -T smlrcrb.ld -DNO_ANNOTATIONS -DNO_PREPROCESSOR -D__SMALLER_C__ -D__SMALLER_C_SCHAR__ -D__SMALLER_C_32__ -D_RETROBSD -DMIPS smlrcrb.s lb.c smlrc.c -O2 -o smlrcrb.elf
+> pic32-gcc -nostdinc -nostartfiles -ffreestanding -nostdlib -nodefaultlibs -mno-peripheral-libs -X -T smlrcrb.ld -DNO_ANNOTATIONS -DNO_PREPROCESSOR -D__SMALLER_C__ -D__SMALLER_C_SCHAR__ -D__SMALLER_C_32__ -D_RETROBSD -DMIPS smlrcrb.s lb.c smlrc.c -Os -o smlrcrb.elf
 
 > ice2aout smlrcrb.elf smlrc
 
