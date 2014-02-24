@@ -32,7 +32,9 @@ The compiler is capable of compiling its own source code.
 * **void**
 * **char** (signed by default, can be changed to unsigned via a command-line option)
 * **signed char**, **unsigned char**
+* **short**, **unsigned short**
 * **int**, **unsigned int**
+* **long**, **unsigned long** (only in 32-bit and huge mode(l)s)
 * **struct**, **union** (can only be passed to and returned from functions "by reference", not by value; can't be explicitly initialized at declaration time via **= { initializer(s) }**)
 * _functions_
 * _arrays_ (including multidimensional) and _pointers_ of/to each other and of/to the above
@@ -65,10 +67,8 @@ The compiler is capable of compiling its own source code.
 ## What features are NOT supported by Smaller C?
 
 * most of the _preprocessor_
-* most constant _prefixes_ and _suffixes_ (e.g. **L**, **F**), e.g. **20L**
 * _wide_ characters and _wide_ string literals, e.g. **L'a'**, **L"string"**
 * **enum**
-* **short**, **long**
 * structure/union _bit-fields_ and _flexible array members_
 * **typedef**
 * **const**, **volatile** are ignored (everything is de facto volatile-ish)
@@ -94,8 +94,11 @@ The compiler is capable of compiling its own source code.
 
 * Error and warning messages emitted by Smaller C indicate approximate error location in the source file. For example, an error at 7:15 would mean that the error is on line 7 in position 15 or before position 15, most probably somewhere in the declaration or expression ending at 7:15
 * Smaller C does not provide a standard C library currently
-* in the generated code, **CHAR_BIT** = 8, IOW, chars are 8-bit
+* in the generated code, **CHAR_BIT** = 8, IOW, all char types are 8-bit
+* in the generated code, **short** and **unsigned short** are 16-bit
+* in the generated code, **int** and **unsigned int** are either 16-bit or 32-bit, depending on the mode(l)
 * in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** memory model, more on this later)
+* in the generated code, **long** and **unsigned long** are 32-bit (if supported)
 * 16-bit versions of the compiler (except if compiled with the **-huge** option) will not compile your C code into 32-bit assembly
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**. The first matching label will be taken.
