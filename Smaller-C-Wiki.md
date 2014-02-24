@@ -150,10 +150,10 @@ or like this (in Linux):
 If you omit the second file name, the compiler will output the generated assembly code to the standard output (console).
 
 **Options**:
-* **-seg16t** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. The segment declarations are compatible with 16-bit Borland/Turbo C/C++ compilers/linkers. This is the **default**.
-* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks.
+* **-seg16t** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. The segment declarations are compatible with 16-bit Borland/Turbo C/C++ compilers/linkers. This is the **default**. Note: does not support **long**.
+* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. Note: does not support **long**.
 * **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks.
-* **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option.
+* **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option. Note: does not support **long**.
 * **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation...
 * **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* mode (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. With this model you can have more than 64KB of code and more than 64KB of data. Individual data objects can be larger than 64KB as well (e.g. you can have large arrays). You're only limited by the amount of free "conventional" memory in DOS (e.g. up to some 500KB). Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to 32KB of code size. These limitations should not pose problems normally.
 * **-no-externs** suppresses generation of **global** and **extern**. This may be useful when compiling one or more C files into one or more assembly files, concatenating all the assembly files into one and assembling it directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option).
@@ -229,7 +229,7 @@ or (for Linux gcc, targeting **MIPS** ):
 
 > smlrc.exe -seg16 -no-externs lb.c lb.asm
 
-> smlrc.exe -seg16 -no-externs -label 1001 smlrc.c smlrc.asm
+> smlrc.exe -seg16 -no-externs -label 1001 -D NO_ANNOTATIONS smlrc.c smlrc.asm
 
 > nasm -f bin smlrc16.asm -o smlrc16.exe
 
