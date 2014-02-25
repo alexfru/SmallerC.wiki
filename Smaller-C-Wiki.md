@@ -104,7 +104,6 @@ The compiler is capable of compiling its own source code.
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**. The first matching label will be taken.
 * there are no checks for the missing **return** statement at the end of the function
 * there are no type checks in the assignment operator **=** and in function parameter passing. Values of types **char**, **int**, **void***, **struct someTag***, **_type_***, etc can be freely assigned to one another or passed as one another or returned as one another
-* unlike in many other compilers, **extern void foo(void);** doesn't work the same way as **void foo(void);**. You should really use the former for functions defined externally, that is, in other translation units (AKA source files), and the latter for functions defined later within the same translation unit (file). The reason is that NASM does not treat undefined symbols as externally defined (the case of **void foo(void);**) but it does check for symbol redefinition (the case of **extern void foo(void); void foo(void) { return; }**).
 * functions returning **char**, **signed char** and **unsigned char** have to zero- or sign-extend (depending on _signedness_ of the particular **char** type) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
 * Smaller C's functions do not preserve **x86** registers (other than **(e)sp** and **(e)bp**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**, e.g. as the very first thing in a callback function you could do **asm("push ebx\npush ecx\npush edx\npush esi\npush edi");** and then just before returning from it do the complementary **asm("pop edi\npop esi\npop edx\npop ecx\npop ebx");**.
 
@@ -161,7 +160,7 @@ If you omit the second file name, the compiler will output the generated assembl
 * **-use-gp** (MIPS only) This generates shorter lb/lbu/lw/sb/sw instructions with gp-register-relative addressing when reading/writing global variables.
 * **-signed-char** This makes **char** signed. This is the **default**.
 * **-unsigned-char** This makes **char** unsigned.
-* **-ctor-fxn function_name** This inserts "call \_function_name" at the beginning of the code generated for **main()**. Apparently, this is what the modern **gcc** (32-bit MinGW gcc 4.6.2) does to construct objects (C++?) and initialize some data prior to executing **main()**. It calls **__main()**. So you may need to use **-ctor-fxn __main** if you're bootstrapping Smaller C with gcc.
+* **-ctor-fxn function_name** This inserts "call \_function_name" at the beginning of the code generated for **main()**. Apparently, this is what the modern **gcc** (32-bit MinGW gcc 4.6.2) does to construct objects (C++?) and initialize some data prior to executing **main()**. It calls **__main()**. So you may need to use **-ctor-fxn __main** or **-ctor-fxn _main** if you're bootstrapping Smaller C with gcc. Note: this option only works together with **-seg32**.
 * **-leading-underscore** (x86 only) This prefixes global C identifiers with an underscore, so you get labels like **_main** for **main()** and **_printf** for **printf()** in the assembly code. This is the **default**.
 * **-no-leading-underscore** (x86 only; default for **MIPS** ) This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This is useful for compilation using the **ELF** format in **Linux**.
 * **-I dir** This adds a directory to the include file search path. Can be repeated multiple times. Required for inclusion of system headers using angle brackets, e.g. **#include \<stdio.h\>**.
@@ -173,10 +172,8 @@ If you omit the second file name, the compiler will output the generated assembl
 First, **compile** Smaller C using your favorite C compiler into e.g. smlrc.exe.
 
 Next, **compile** it to assembly code using
-either (for Turbo C++ 1.01)
-> smlrc.exe smlrc.c smlrctc.asm
 
-or (for DJGPP gcc)
+either (for DJGPP gcc)
 > smlrc.exe -seg32 smlrc.c smlrcdj.asm
 
 or (for MinGW gcc)
@@ -191,10 +188,8 @@ or (for Linux gcc, targeting **MIPS** ):
 **Note**: If you have compiled Smaller C with a compiler that implements ints as 16-bit (or smaller than 32-bit), Smaller C won't be able to compile code with the **-seg32**, **-flat32** and **-huge** options.
 
 Then **assemble** (you'll need **NASM 2.03** or better) the resultant assembly code using
-either (for Turbo C++ 1.01)
-> nasm.exe -f obj smlrctc.asm -o smlrctc.obj
 
-or (for DJGPP gcc)
+either (for DJGPP gcc)
 > nasm.exe -f coff smlrcdj.asm -o smlrcdj.o
 
 or (for MinGW and other gcc's)
@@ -207,13 +202,11 @@ or (for Linux gcc, targeting **MIPS** ):
 > gcc -c smlrclinuxmips.s -o smlrclinuxmips.o
 
 or alternatively (for Linux GNU as, targeting **MIPS** ):
-> as -N smlrclinuxmips.s -o smlrclinuxmips.o
+> as smlrclinuxmips.s -o smlrclinuxmips.o
 
 Finally, **link** the object file with your "favorite" compiler's standard library using
-either (for Turbo C++ 1.01)
-> tcc.exe -esmlrctc.exe smlrctc.obj
 
-or (for DJGPP gcc)
+either (for DJGPP gcc)
 > gcc.exe smlrcdj.o -o smlrcdj.exe
 
 or (for MinGW and other gcc's)
@@ -233,7 +226,7 @@ or (for Linux gcc, targeting **MIPS** ):
 
 > nasm -f bin smlrc16.asm -o smlrc16.exe
 
-The above will produce a DOS executable not supporting the **-seg32**, **-flat32** and **-huge** options. If you need 32-bit support in Smaller C for DOS, you can compile it like this instead:
+The above will produce a DOS executable not supporting the **-seg32**, **-flat32** and **-huge** options and the **long** integer types. If you need 32-bit support in Smaller C for DOS, you can compile it like this instead:
 
 > smlrc.exe -huge -no-externs lb.c lb.asm
 
