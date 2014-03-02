@@ -45,6 +45,8 @@ The compiler is capable of compiling its own source code.
 * global and local _declarations_ and _function prototypes_
 * **extern**
 * **static** (file scope only)
+* **typedef**
+* **\_\_func\_\_**
 * expression _initialization_ of _local_ variables (except arrays), e.g. **{ unsigned len = strlen("az"); }**
 * simple constant _initialization_ of _global_ (file scope) variables and 1-d arrays, e.g. **int two = 2, \*ptwo = &two; int arr1[] = {1, 2, 3}; char arr2[3] = { 'a', 'b', 'c' }; char arr3[3] = "abc"; char arr4[] = "abc"; char arr5[5] = "abc"; int* arr6[] = { &two }; char* str = "string"; char* colors[] = { "red", "green", "blue" };** but not **int* pAfterTwo = &two + 1;**
 * _incomplete types/arrays_, e.g. **extern int array[][2];** or **int main(int argc, char* argv[]);**
@@ -69,9 +71,9 @@ The compiler is capable of compiling its own source code.
 * most of the _preprocessor_
 * _wide_ characters and _wide_ string literals, e.g. **L'a'**, **L"string"**
 * **enum**
+* **long long**
 * structure/union _bit-fields_ and _flexible array members_
-* **typedef**
-* **const**, **volatile** are ignored (everything is de facto volatile-ish)
+* **const**, **volatile** are treated as white space (everything is de facto volatile-ish)
 * _initialization_ (via **= { initalizer(s) }**) of _local arrays_, _multidimensional arrays_, _structures_ and _unions_
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
@@ -81,7 +83,7 @@ The compiler is capable of compiling its own source code.
 * _Implicit int_, e.g. **main(void) {}** must be **int main(void) {}** and **static x = 1; const y = 2;** must be **static int x = 1; const int y = 2;**.
 * _floating point_ arithmetic, **float**, **double**
 * _complex-valued_ arithmetic, **_Complex**, **_Imaginary**
-* **auto**, **register**, **restrict** are ignored
+* **auto**, **register**, **restrict** are treated as white space
 * **inline**, **_Bool**
 * probably, whatever I've forgotten to mention
 
@@ -222,11 +224,11 @@ or (for Linux gcc, targeting **MIPS** ):
 
 > smlrc.exe -seg16 -no-externs lb.c lb.asm
 
-> smlrc.exe -seg16 -no-externs -label 1001 -D NO_ANNOTATIONS smlrc.c smlrc.asm
+> smlrc.exe -seg16 -no-externs -label 1001 -D NO_ANNOTATIONS -D NO_EXTRAS smlrc.c smlrc.asm
 
 > nasm -f bin smlrc16.asm -o smlrc16.exe
 
-The above will produce a DOS executable not supporting the **-seg32**, **-flat32** and **-huge** options and the **long** integer types. If you need 32-bit support in Smaller C for DOS, you can compile it like this instead:
+The above will produce a DOS executable not supporting the **-seg32**, **-flat32** and **-huge** options, the **long** integer types, **typedef** and **\_\_func\_\_**. If you need 32-bit support in Smaller C for DOS, you can compile it like this instead:
 
 > smlrc.exe -huge -no-externs lb.c lb.asm
 
@@ -254,9 +256,9 @@ Likewise, you can now (re)compile Smaller C into a **32-bit Linux ELF executable
 
 > chmod 775 smlrcl
 
-**Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16** or **-seg16t**), you may want to compile it with the **NO_ANNOTATIONS** macro defined. To further reduce the code and data sizes, compile with the **NO_PREPROCESSOR** macro defined (you'll need an external preprocessor if you use this macro). To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
+**Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16** or **-seg16t**), you may want to compile it with the **NO_ANNOTATIONS** macro defined. To further reduce the code and data sizes, compile with the **NO_PREPROCESSOR** macro defined (you'll need an external preprocessor if you use this macro). Additionally you can define **NO_TYPEDEF** and/or **NO_FUNC_** to exclude support (and code) for **typedef** and **\_\_func\_\_**. To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
 
 ## Miscellaneous
 
 * If you dislike the annotations that the compiler puts into the assembly code that it generates, you can suppress them. Compile the compiler with the **NO_ANNOTATIONS** macro defined. This will also reduce the size of the compiler.
-* You can disable the preprocessor by compiling Smaller C with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor. This will also reduce the size of the compiler.
+* You can disable the preprocessor by compiling Smaller C with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor. This will also reduce the size of the compiler. Additionally you can define **NO_TYPEDEF** and/or **NO_FUNC_** to exclude support (and code) for **typedef** and **\_\_func\_\_**.
