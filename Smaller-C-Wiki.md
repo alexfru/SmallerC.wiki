@@ -1,13 +1,41 @@
 # Smaller C
 &nbsp;
 
+## Table of contents
+
+[About this document](#wiki-about-this-document)
+
+[What is Smaller C?](#wiki-what-is-smaller-c)
+
+[Why yet another compiler?](#wiki-why-yet-another-compiler)
+
+[What features are supported by Smaller C?](#wiki-what-features-are-supported-by-smaller-c)
+
+[What features are NOT supported by Smaller C?](#wiki-what-features-are-not-supported-by-smaller-c)
+
+[Calling conventions](#wiki-calling-conventions)
+
+[What limitations does Smaller C have?](#wiki-what-limitations-does-smaller-c-have)
+
+[How do I compile Smaller C on/for x86?](#wiki-how-do-i-compile-smaller-c-onfor-x86)
+
+[How do I compile Smaller C for MIPS?](#wiki-how-do-i-compile-smaller-c-for-mips)
+
+[How do I run Smaller C?](#wiki-how-do-i-run-smaller-c)
+
+[How do I compile Smaller C with itself?](#wiki-how-do-i-compile-smaller-c-with-itself)
+
+[Miscellaneous](#wiki-miscellaneous)
+
+[TODO](#wiki-todo)
+
 ## About this document
 
 This document reflects the current state of Smaller C. It is a live document and it is updated regularly (typically, with every code change).
 
 ## What is Smaller C?
 
-Smaller C is a simple and small single-pass C compiler.
+Smaller C is a simple and small single-pass C compiler, currently supporting most of the C language common between C89/ANSI C and C99 (minus some C89 and plus some C99 features).
 
 Currently it generates 16-bit and 32-bit 80386+ assembly code for NASM
 that can then be assembled and linked into DOS, Windows and Linux programs.
@@ -16,11 +44,14 @@ Code generation for MIPS CPUs is also supported.
 
 The compiler is capable of compiling its own source code.
 
+Smaller C is not an optimizing compiler, but it does the job better than the typical _small C_ implementation.
+
 ## Why yet another compiler?
 
 * I always wanted to write one, to see what it takes and how it is and I have now got enough knowledge and time to finally do it
 * It's a good programming exercise and the project is small enough to be manageable by one person and to be functional in just a few months (in comparison, I haven't yet been able to finish my OS project. I think, it is just a little too big for me)
-* There are a number of old implementations of small C by Ron Cain, James Hendrix and others which I could have used as a foundation, but I wanted something less limited, something supporting modern C syntax and both 16-bit and 32-bit x86 targets and still fitting into 64-128 KB of RAM for code and data and being self-compilable (which is why there are no external lexers and parsers used)
+* There are a number of old implementations of _small C_ by Ron Cain, James Hendrix and others (see also _SubC_ by Holm) which I could have used as a foundation, but I wanted something less limited, something supporting modern C syntax and both 16-bit and 32-bit x86 targets and still fitting into ~64-128 KB of RAM for code and data and being self-compilable (which is why there are no external lexers and parsers used)
+* It may be useful as a simple and small (cross-) compiler for DOS, RetroBSD or other OSes, including hobby OSes
 * It's fun!
 
 ## What features are supported by Smaller C?
@@ -36,6 +67,8 @@ The compiler is capable of compiling its own source code.
 * **int**, **unsigned int**
 * **long**, **unsigned long** (only in 32-bit and huge mode(l)s)
 * **struct**, **union** (can only be passed to and returned from functions "by reference", not by value; can't be explicitly initialized at declaration time via **= { initializer(s) }**)
+* **#pragma pack()** (mostly useless for MIPS because it can't access misaligned memory locations and the MIPS code generator doesn't provide a solution for that)
+* **enum**
 * _functions_
 * _arrays_ (including multidimensional) and _pointers_ of/to each other and of/to the above
 * _expressions_
@@ -59,31 +92,31 @@ The compiler is capable of compiling its own source code.
 * **while**, **do**, **for** (C89-style, without variable declaration as in **for(int i=0;;)**), **break**, **continue**
 * **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff like [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
 * **return**
+* **asm("assembly code");** The inline assembly code is output verbatim to the output file or console.
 * **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
 * **#undef**
 * **#ifdef**, **#ifndef**, **#else**, **#endif**
 * **#include**, e.g. **#include "somefile"** or **#include \<somefile\>**
 * **#line**, e.g. **#line 123**, **#line 234 "file1.c"** (or gcc-style: **#123**, **#234 "file1.c"**)
-* **asm("assembly code");** The inline assembly code is output verbatim to the output file or console.
 
 ## What features are NOT supported by Smaller C?
 
 * most of the _preprocessor_
 * _wide_ characters and _wide_ string literals, e.g. **L'a'**, **L"string"**
-* **enum**
 * **long long**
 * structure/union _bit-fields_ and _flexible array members_
-* **const**, **volatile** are treated as white space (everything is de facto volatile-ish)
+* **const**, **volatile** (they are treated as white space; everything is de facto volatile-ish)
+* _tentative declarations_ (if you don't know what they are, you shouldn't worry)
 * _initialization_ (via **= { initalizer(s) }**) of _local arrays_, _multidimensional arrays_, _structures_ and _unions_
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
 * _weird_ **switch()** statements (e.g. [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax, e.g. **int add(a, b) int a; int b; { return a + b; }**
-* _Implicit int_, e.g. **main(void) {}** must be **int main(void) {}** and **static x = 1; const y = 2;** must be **static int x = 1; const int y = 2;**.
+* _Implicit int_, e.g. **static x = 1; const y = 2; main(void) {}** must be **static int x = 1; const int y = 2; int main(void) {}**.
 * _floating point_ arithmetic, **float**, **double**
 * _complex-valued_ arithmetic, **_Complex**, **_Imaginary**
-* **auto**, **register**, **restrict** are treated as white space
+* **auto**, **register**, **restrict** (treated as white space)
 * **inline**, **_Bool**
 * probably, whatever I've forgotten to mention
 
@@ -96,18 +129,19 @@ The compiler is capable of compiling its own source code.
 
 * Error and warning messages emitted by Smaller C indicate approximate error location in the source file. For example, an error at 7:15 would mean that the error is on line 7 in position 15 or before position 15, most probably somewhere in the declaration or expression ending at 7:15
 * Smaller C does not provide a standard C library currently
-* in the generated code, **CHAR_BIT** = 8, IOW, all char types are 8-bit
+* in the generated code, all char types (**char**, **signed char**, **unsigned char**) are 8-bit
 * in the generated code, **short** and **unsigned short** are 16-bit
 * in the generated code, **int** and **unsigned int** are either 16-bit or 32-bit, depending on the mode(l)
 * in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** memory model, more on this later)
 * in the generated code, **long** and **unsigned long** are 32-bit (if supported)
 * 16-bit versions of the compiler (except if compiled with the **-huge** option) will not compile your C code into 32-bit assembly
-* there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**
+* there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**. If **i** is a global variable, you'll get an assembly- or link-time error. Likewise, if you define several local variables (or struct/union members) with the same name, only the last will be visible. Similarly, function prototypes should match those of function definitions or bad things will happen at run time.
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**. The first matching label will be taken.
 * there are no checks for the missing **return** statement at the end of the function
 * there are no type checks in the assignment operator **=** and in function parameter passing. Values of types **char**, **int**, **void***, **struct someTag***, **_type_***, etc can be freely assigned to one another or passed as one another or returned as one another
-* functions returning **char**, **signed char** and **unsigned char** have to zero- or sign-extend (depending on _signedness_ of the particular **char** type) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
+* functions returning **char**, **signed char**, **unsigned char**, **short** and **unsigned short** have to zero- or sign-extend (depending on _signedness_ of the particular **char** or **short** type) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
 * Smaller C's functions do not preserve **x86** registers (other than **(e)sp** and **(e)bp**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**, e.g. as the very first thing in a callback function you could do **asm("push ebx\npush ecx\npush edx\npush esi\npush edi");** and then just before returning from it do the complementary **asm("pop edi\npop esi\npop edx\npop ecx\npop ebx");**.
+* Currently, Smaller C uses statically allocated arrays (instead of dynamically allocated memory buffers) to maintain tables of known macros, declarations, enums, identifiers, etc and so large C files may exhaust those arrays and therefore they may need to be split up into several smaller ones. Alternatively, Smaller C can be recompiled with larger arrays to accommodate large C files (there are a few macros in the code that define the sizes of the various arrays).
 
 ## How do I compile Smaller C on/for x86?
 
@@ -134,7 +168,7 @@ The compilation steps are pretty much the same as for x86. If you want to compil
 
 If you want to compile Smaller C for [RetroBSD (MIPS)](http://retrobsd.org/), you can do it like so (you'll need the [ice2aout](https://github.com/alexfru/icacheMips) tool):
 
-> pic32-gcc -nostdinc -nostartfiles -ffreestanding -nostdlib -nodefaultlibs -mno-peripheral-libs -X -T smlrcrb.ld -DNO_ANNOTATIONS -DNO_PREPROCESSOR -D__SMALLER_C__ -D__SMALLER_C_SCHAR__ -D__SMALLER_C_32__ -D_RETROBSD -DMIPS smlrcrb.s lb.c smlrc.c -Os -o smlrcrb.elf
+> pic32-gcc -nostdinc -nostartfiles -ffreestanding -nostdlib -nodefaultlibs -mno-peripheral-libs -X -T smlrcrb.ld -DNO_ANNOTATIONS -DNO_PREPROCESSOR -DNO_PPACK -D__SMALLER_C__ -D__SMALLER_C_SCHAR__ -D__SMALLER_C_32__ -D_RETROBSD -DMIPS smlrcrb.s lb.c smlrc.c -Os -o smlrcrb.elf
 
 > ice2aout smlrcrb.elf smlrc
 
@@ -228,7 +262,7 @@ or (for Linux gcc, targeting **MIPS** ):
 
 > nasm -f bin smlrc16.asm -o smlrc16.exe
 
-The above will produce a DOS executable not supporting the **-seg32**, **-flat32** and **-huge** options, the **long** integer types, **typedef** and **\_\_func\_\_**. If you need 32-bit support in Smaller C for DOS, you can compile it like this instead:
+The above will produce a DOS executable not supporting the **-seg32**, **-flat32** and **-huge** options, the **long** integer types, **typedef**, **enum**, **#pragma pack()** and **\_\_func\_\_**. If you need 32-bit support in Smaller C for DOS or those features, you can compile it like this instead:
 
 > smlrc.exe -huge -no-externs lb.c lb.asm
 
@@ -256,9 +290,16 @@ Likewise, you can now (re)compile Smaller C into a **32-bit Linux ELF executable
 
 > chmod 775 smlrcl
 
-**Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16** or **-seg16t**), you may want to compile it with the **NO_ANNOTATIONS** macro defined. To further reduce the code and data sizes, compile with the **NO_PREPROCESSOR** macro defined (you'll need an external preprocessor if you use this macro). Additionally you can define **NO_TYPEDEF** and/or **NO_FUNC_** to exclude support (and code) for **typedef** and **\_\_func\_\_**. To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
+**Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16** or **-seg16t**), you may want to compile it with the **NO_ANNOTATIONS** macro defined. To further reduce the code and data sizes, compile with the **NO_PREPROCESSOR** macro defined (you'll need an external preprocessor if you use this macro). Additionally you can define **NO_TYPEDEF_ENUM** and/or **NO_FUNC_** to exclude support (and code) for **typedef**/**enum** and **\_\_func\_\_**. Defining **NO_PPACK** will exclude support for **#pragma pack()**. To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
 
 ## Miscellaneous
 
 * If you dislike the annotations that the compiler puts into the assembly code that it generates, you can suppress them. Compile the compiler with the **NO_ANNOTATIONS** macro defined. This will also reduce the size of the compiler.
-* You can disable the preprocessor by compiling Smaller C with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor. This will also reduce the size of the compiler. Additionally you can define **NO_TYPEDEF** and/or **NO_FUNC_** to exclude support (and code) for **typedef** and **\_\_func\_\_**.
+* You can disable the preprocessor by compiling Smaller C with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor. This will also reduce the size of the compiler. Additionally you can define **NO_TYPEDEF_ENUM** and/or **NO_FUNC_** to exclude support (and code) for **typedef**/**enum** and **\_\_func\_\_**. Defining **NO_PPACK** will exclude support for **#pragma pack()**.
+
+## TODO
+
+* Improve variable/array/structure initialization
+* Implement a preprocessor
+* Implement a linker
+* Implement a standard library (at least for DOS)
