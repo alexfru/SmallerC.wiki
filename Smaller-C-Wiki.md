@@ -50,13 +50,12 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 
 * I always wanted to write one, to see what it takes and how it is and I have now got enough knowledge and time to finally do it
 * It's a good programming exercise and the project is small enough to be manageable by one person and to be functional in just a few months (in comparison, I haven't yet been able to finish my OS project. I think, it is just a little too big for me)
-* There are a number of old implementations of _small C_ by Ron Cain, James Hendrix and others (see also _SubC_ by Holm) which I could have used as a foundation, but I wanted something less limited, something supporting modern C syntax and both 16-bit and 32-bit x86 targets and still fitting into ~64-128 KB of RAM for code and data and being self-compilable (which is why there are no external lexers and parsers used)
+* There are a number of old implementations of _small C_ by Ron Cain, James Hendrix and others (see also _SubC_ by Nils Holm) which I could have used as a foundation, but I wanted something less limited, something supporting modern C syntax and both 16-bit and 32-bit x86 targets and still fitting into ~64-128 KB of RAM for code and data and being self-compilable (which is why there are no external lexers and parsers used)
 * It may be useful as a simple and small (cross-) compiler for DOS, RetroBSD or other OSes, including hobby OSes
 * It's fun!
 
 ## What features are supported by Smaller C?
 
-* _comments_, e.g. **/* comment */** and **// comment**
 * decimal, octal and hexadecimal integer constants, e.g. **15**, **017**, **0xF**, **32768u**
 * character constants, e.g. **'a'**, **'\''**, **'\n'**, **'\0'**, **'\x41'**
 * string literals, e.g. **"string"** (with concatenation of adjacent string literals: **"str" "ing"** is equivalent to **"string"**; concatenation doesn't fully work when one of the adjacent strings is the result of expansion of a macro or of inclusion of a file)
@@ -93,6 +92,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff like [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
 * **return**
 * **asm("assembly code");** The inline assembly code is output verbatim to the output file or console.
+* _comments_, e.g. **/* comment */** and **// comment**
 * **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
 * **#undef**
 * **#ifdef**, **#ifndef**, **#else**, **#endif**
