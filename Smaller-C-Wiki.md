@@ -76,7 +76,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * type _casts_, e.g. **int x = (int)&x;**
 * global and local _declarations_ and _function prototypes_
 * **extern**
-* **static** (file scope only)
+* **static**
 * **typedef**
 * **\_\_func\_\_**
 * _initialization_ of variables
