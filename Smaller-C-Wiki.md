@@ -65,7 +65,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **short**, **unsigned short**
 * **int**, **unsigned int**
 * **long**, **unsigned long** (only in 32-bit and huge mode(l)s)
-* **struct**, **union** (can only be passed to and returned from functions "by reference", not by value; can't be explicitly initialized at declaration time via **= { initializer(s) }**)
+* **struct**, **union** (can only be passed to and returned from functions "by reference", not by value)
 * **#pragma pack()** (mostly useless for MIPS because it can't access misaligned memory locations and the MIPS code generator doesn't provide a solution for that)
 * **enum**
 * _functions_
@@ -79,8 +79,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **static** (file scope only)
 * **typedef**
 * **\_\_func\_\_**
-* expression _initialization_ of _local_ variables (except arrays), e.g. **{ unsigned len = strlen("az"); }**
-* simple constant _initialization_ of _global_ (file scope) variables and 1-d arrays, e.g. **int two = 2, \*ptwo = &two; int arr1[] = {1, 2, 3}; char arr2[3] = { 'a', 'b', 'c' }; char arr3[3] = "abc"; char arr4[] = "abc"; char arr5[5] = "abc"; int* arr6[] = { &two }; char* str = "string"; char* colors[] = { "red", "green", "blue" };** but not **int* pAfterTwo = &two + 1;**
+* _initialization_ of variables
 * _incomplete types/arrays_, e.g. **extern int array[][2];** or **int main(int argc, char* argv[]);**
 * _declarations_ of variables _after statements_ (C99/C++-style), e.g. **{ int a = 1; printf("a=%d\n", a); int b = 2; printf("b=%d\n", b); }**
 * _implicit function declarations_, e.g. you can call printf() without first declaring it or including stdio.h
@@ -106,8 +105,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **long long**
 * structure/union _bit-fields_ and _flexible array members_
 * **const**, **volatile** (they are treated as white space; everything is de facto volatile-ish)
-* _tentative declarations_ (if you don't know what they are, you shouldn't worry)
-* _initialization_ (via **= { initalizer(s) }**) of _local arrays_, _multidimensional arrays_, _structures_ and _unions_
+* _tentative declarations_ (if you don't know what they are, you shouldn't probably worry)
 * _complex initialization of global pointers_, e.g. **int array[4]; int* p = &array[3];**, but **int* p = array;** is OK
 * C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
 * _weird_ **switch()** statements (e.g. [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
@@ -188,12 +186,12 @@ If you omit the second file name, the compiler will output the generated assembl
 * **-seg16t** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. The segment declarations are compatible with 16-bit Borland/Turbo C/C++ compilers/linkers. This is the **default**. Note: does not support **long**.
 * **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. Note: does not support **long**.
 * **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks.
-* **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except literal "strings" in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option. Note: does not support **long**.
-* **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation...
+* **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except global/static variables in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option or with assemblers not supporting multiple sections/segments like **FASM**. Note: does not support **long**.
+* **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation (see -flat16 above)...
 * **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* mode (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. With this model you can have more than 64KB of code and more than 64KB of data. Individual data objects can be larger than 64KB as well (e.g. you can have large arrays). You're only limited by the amount of free "conventional" memory in DOS (e.g. up to some 500KB). Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to 32KB of code size. These limitations should not pose problems normally.
 * **-no-externs** suppresses generation of **global** and **extern**. This may be useful when compiling one or more C files into one or more assembly files, concatenating all the assembly files into one and assembling it directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option).
 * **-label &lt;number&gt;** takes the initial number (non-negative integer; without the angle brackets) for numbered labels in the generated assembly code. Again, this may be useful when compiling one or more C files into assembly code and assembling it (possibly, after concatenation of multiple assembly files into one) as a single assembly file directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option). The generated assembly has at its end the **Next label number:** string followed by the label number that can be safely used as an input into **-label**. This lets you get unique numbered labels in the output of multiple runs of the compiler. Beware, **static** variables and functions will collide in concatenated assembly files if the same name is declared more than once. This option is to be used together with **-no-externs**.
-* **-use-gp** (MIPS only) This generates shorter lb/lbu/lw/sb/sw instructions with gp-register-relative addressing when reading/writing global variables.
+* **-use-gp** (MIPS only) This generates shorter lb/lbu/lw/sb/sw instructions with gp-register-relative addressing when reading/writing global variables. Note, this option may not always work due to the simplicity of its implementation. Use with caution.
 * **-signed-char** This makes **char** signed. This is the **default**.
 * **-unsigned-char** This makes **char** unsigned.
 * **-ctor-fxn function_name** This inserts "call \_function_name" at the beginning of the code generated for **main()**. Apparently, this is what the modern **gcc** (32-bit MinGW gcc 4.6.2) does to construct objects (C++?) and initialize some data prior to executing **main()**. It calls **__main()**. So you may need to use **-ctor-fxn __main** or **-ctor-fxn _main** if you're bootstrapping Smaller C with gcc. Note: this option only works together with **-seg32**.
@@ -299,7 +297,6 @@ Likewise, you can now (re)compile Smaller C into a **32-bit Linux ELF executable
 
 ## TODO
 
-* Improve variable/array/structure initialization
 * Implement a preprocessor
 * Implement a linker
 * Implement a standard library (at least for DOS)
