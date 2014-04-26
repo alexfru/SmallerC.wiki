@@ -91,12 +91,12 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff like [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
 * **return**
 * **asm("assembly code");** The inline assembly code is output verbatim to the output file or console.
+* **#line**, e.g. **#line 123**, **#line 234 "file1.c"** (or gcc-style: **#123**, **#234 "file1.c"**)
 * _comments_, e.g. **/* comment */** and **// comment**
 * **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
 * **#undef**
 * **#ifdef**, **#ifndef**, **#else**, **#endif**
 * **#include**, e.g. **#include "somefile"** or **#include \<somefile\>**
-* **#line**, e.g. **#line 123**, **#line 234 "file1.c"** (or gcc-style: **#123**, **#234 "file1.c"**)
 
 ## What features are NOT supported by Smaller C?
 
