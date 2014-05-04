@@ -92,6 +92,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **return**
 * **asm("assembly code");** The inline assembly code is output verbatim to the output file or console.
 * **#line**, e.g. **#line 123**, **#line 234 "file1.c"** (or gcc-style: **#123**, **#234 "file1.c"**)
+* **__interrupt** functions (experimental; x86/huge only)
 * _comments_, e.g. **/* comment */** and **// comment**
 * **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
 * **#undef**
