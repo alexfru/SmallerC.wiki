@@ -174,7 +174,7 @@ If you want to compile Smaller C for [RetroBSD (MIPS)](http://retrobsd.org/), yo
 
 > ice2aout smlrcrb.elf smlrc
 
-> chmod 775 smlrc
+> chmod +x smlrc
 
 ## How do I run Smaller C?
 
@@ -290,7 +290,7 @@ Likewise, you can now (re)compile Smaller C into a **32-bit Linux ELF executable
 
 > nasm -f bin smlrcl.asm -o smlrcl
 
-> chmod 775 smlrcl
+> chmod +x smlrcl
 
 **Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16** or **-seg16t**), you may want to compile it with the **NO_ANNOTATIONS** macro defined. To further reduce the code and data sizes, compile with the **NO_PREPROCESSOR** macro defined (you'll need an external preprocessor if you use this macro). Additionally you can define **NO_TYPEDEF_ENUM** and/or **NO_FUNC_** to exclude support (and code) for **typedef**/**enum** and **\_\_func\_\_**. Defining **NO_PPACK** will exclude support for **#pragma pack()**. To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
 
