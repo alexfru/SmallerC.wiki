@@ -15,7 +15,7 @@
 
 [Calling conventions](#wiki-calling-conventions)
 
-[What limitations does Smaller C have?](#wiki-what-limitations-does-smaller-c-have)
+[Limitations and implementation details](#wiki-limitations-and-implementation-details)
 
 [How do I compile Smaller C on/for x86?](#wiki-how-do-i-compile-smaller-c-onfor-x86)
 
@@ -123,18 +123,21 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * x86: stack-based calling convention: all parameters go onto the stack (order: the first parameter is on top of the stack), the caller cleans up the stack after the call, the return value is in **(e)ax**.
 * MIPS: standard stack-based calling convention: the first 4 params go into **a0**-**a3** (stack space is always reserved for the first 4 params (even if none passed) as if they were passed on the stack), the rest go onto the stack (order: the first parameter, if it was pushed, would appear on top of the stack), the caller cleans up the stack after the call, the return value is in **v0**.
 
-## What limitations does Smaller C have?
+## Limitations and implementation details
 
 * Error and warning messages emitted by Smaller C indicate approximate error location in the source file. For example, an error at 7:15 would mean that the error is on line 7 in position 15 or before position 15, most probably somewhere in the declaration or expression ending at 7:15
 * Smaller C does not provide a standard C library currently
-* in the generated code, all char types (**char**, **signed char**, **unsigned char**) are 8-bit
-* in the generated code, **short** and **unsigned short** are 16-bit
-* in the generated code, **int** and **unsigned int** are either 16-bit or 32-bit, depending on the mode(l)
-* in the generated code, **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** memory model, more on this later)
-* in the generated code, **long** and **unsigned long** are 32-bit (if supported)
+* All char types (**char**, **signed char**, **unsigned char**) are 8-bit
+* **short** and **unsigned short** are 16-bit
+* **int** and **unsigned int** are either 16-bit or 32-bit, depending on the mode(l)
+* **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** memory model, more on this later)
+* **long** and **unsigned long** are 32-bit (if supported by the mode(l))
+* **enum** types and constants are always of type and size of **int**
+* Type specifiers cannot occur in an arbitrary order. For example, you can write **unsigned char**, **long int**, but you can't write **char unsigned**, **int long**. The order is: **signed**/**unsigned** then **short**/**long** then **char**/**int**
+* Large decimal integer constants without a **U** suffix (such as 32768 in 16-bit mode(l)s and 2147483648 or 2147483648L in 32-bit mode(l)s) not fitting into a signed integer type will not become unsigned as is the case in ANSI C. C99 introduced a breaking change here. Due to the limited set of supported integer types and in order to avoid ambiguity, the compiler will issue an error when it encounters such a constant. You'll have to append the **U** suffix (e.g. 32768U, 2147483648U, 2147483648UL) and recompile the code
 * 16-bit versions of the compiler (except if compiled with the **-huge** option) will not compile your C code into 32-bit assembly
 * only fully-bracketed (sic) initialization of arrays is supported, hence you can write **int a[2][2] = { { 1, 2 }, { 3, 4 } };** but not **int a[2][2] = { 1, 2, 3, 4 };**
-* there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**. If **i** is a global variable, you'll get an assembly- or link-time error. Likewise, if you define several local variables (or struct/union members) with the same name, only the last will be visible. Similarly, function prototypes should match those of function definitions or bad things may happen at run time.
+* there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**. If **i** is a global variable, you'll get an assembly- or link-time error. Likewise, if you define several local variables (or struct/union members) with the same name (which normally should result in a compile-time error), only the last one will be visible. Similarly, function prototypes should match those of function definitions or bad things may happen at run time.
 * there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**. The first matching label will be taken.
 * there are no checks for the missing **return** statement at the end of the function
 * there are no type checks in the assignment operator **=** and in function parameter passing. Values of types **char**, **int**, **void***, **struct someTag***, **_type_***, etc can be freely assigned to one another or passed as one another or returned as one another
@@ -299,5 +302,4 @@ Likewise, you can now (re)compile Smaller C into a **32-bit Linux ELF executable
 ## TODO
 
 * Implement a preprocessor
-* Implement a linker
 * Implement a standard library (at least for DOS)
