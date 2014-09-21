@@ -1,4 +1,4 @@
-# Smaller C
+# Smaller C Core Compiler
 &nbsp;
 
 ## Table of contents
@@ -31,18 +31,22 @@
 
 ## About this document
 
-This document reflects the current state of Smaller C. It is a live document and it is updated regularly (typically, with every code change).
+This document reflects the current state of the Smaller C core compiler.
+It is a live document and it is updated regularly (typically, with every
+code change).
 
 ## What is Smaller C?
 
-Smaller C is a simple and small single-pass C compiler, currently supporting most of the C language common between C89/ANSI C and C99 (minus some C89 and plus some C99 features).
+Smaller C is a simple and small single-pass C compiler,
+currently supporting most of the C language common between C89/ANSI C
+and C99 (minus some C89 and plus some C99 features).
 
 Currently it generates 16-bit and 32-bit 80386+ assembly code for NASM
 that can then be assembled and linked into DOS, Windows and Linux programs.
 
 Code generation for MIPS CPUs is also supported.
 
-The compiler is capable of compiling its own source code.
+The core compiler is capable of compiling its own source code.
 
 Smaller C is not an optimizing compiler, but it does the job better than the typical _small C_ implementation.
 
@@ -98,10 +102,12 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **#undef**
 * **#ifdef**, **#ifndef**, **#else**, **#endif**
 * **#include**, e.g. **#include "somefile"** or **#include \<somefile\>**
+* **\_\_FILE\_\_**
+* **\_\_LINE\_\_**
 
 ## What features are NOT supported by Smaller C?
 
-* most of the _preprocessor_
+* most of the _preprocessor_ (but you can use preprocessors from gcc, pcc and Open Watcom C/C++)
 * _wide_ characters and _wide_ string literals, e.g. **L'a'**, **L"string"**
 * **long long**
 * structure/union _bit-fields_ and _flexible array members_
@@ -126,7 +132,6 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 ## Limitations and implementation details
 
 * Error and warning messages emitted by Smaller C indicate approximate error location in the source file. For example, an error at 7:15 would mean that the error is on line 7 in position 15 or before position 15, most probably somewhere in the declaration or expression ending at 7:15
-* Smaller C does not provide a standard C library currently
 * All char types (**char**, **signed char**, **unsigned char**) are 8-bit
 * **short** and **unsigned short** are 16-bit
 * **int** and **unsigned int** are either 16-bit or 32-bit, depending on the mode(l)
@@ -142,7 +147,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * there are no checks for the missing **return** statement at the end of the function
 * there are no type checks in the assignment operator **=** and in function parameter passing. Values of types **char**, **int**, **void***, **struct someTag***, **_type_***, etc can be freely assigned to one another or passed as one another or returned as one another
 * functions returning **char**, **signed char**, **unsigned char**, **short** and **unsigned short** have to zero- or sign-extend (depending on _signedness_ of the particular **char** or **short** type) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
-* Smaller C's functions do not preserve **x86** registers (other than **(e)sp** and **(e)bp**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**, e.g. as the very first thing in a callback function you could do **asm("push ebx\npush ecx\npush edx\npush esi\npush edi");** and then just before returning from it do the complementary **asm("pop edi\npop esi\npop edx\npop ecx\npop ebx");**.
+* Smaller C's functions do not preserve **x86** registers (other than **(e)sp** and **(e)bp**). Because of that they may not work when used as callbacks from standard library functions such as **bsearch()**, **qsort()**, **atexit()** if those expect (per the calling convention) register preservation in callback functions. This problem exists only with standard libraries borrowed as object/library files from other compilers. The problem does not exist if you're using Smaller C's standard library or if you recompile a borrowed library from its source with Smaller C. It is possible to preserve all or most registers, but there isn't a single widely supported calling convention, so currently this is left unimplemented. You may be able to work-around this with **asm("assembly code");**, e.g. as the very first thing in a callback function you could do **asm("push ebx\npush ecx\npush edx\npush esi\npush edi");** and then just before returning from it do the complementary **asm("pop edi\npop esi\npop edx\npop ecx\npop ebx");**.
 * Currently, Smaller C uses statically allocated arrays (instead of dynamically allocated memory buffers) to maintain tables of known macros, declarations, enums, identifiers, etc and so large C files may exhaust those arrays and therefore they may need to be split up into several smaller ones. Alternatively, Smaller C can be recompiled with larger arrays to accommodate large C files (there are a few macros in the code that define the sizes of the various arrays).
 
 ## How do I compile Smaller C on/for x86?
@@ -187,12 +192,12 @@ or like this (in Linux):
 If you omit the second file name, the compiler will output the generated assembly code to the standard output (console).
 
 **Options**:
-* **-seg16t** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. The segment declarations are compatible with 16-bit Borland/Turbo C/C++ compilers/linkers. This is the **default**. Note: does not support **long**.
-* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. Note: does not support **long**.
-* **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks.
-* **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except global/static variables in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option or with assemblers not supporting multiple sections/segments like **FASM**. Note: does not support **long**.
-* **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation (see -flat16 above)...
-* **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* mode (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. With this model you can have more than 64KB of code and more than 64KB of data. Individual data objects can be larger than 64KB as well (e.g. you can have large arrays). You're only limited by the amount of free "conventional" memory in DOS (e.g. up to some 500KB). Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to 32KB of code size. These limitations should not pose problems normally.
+* **-seg16t** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. The segment declarations are compatible with 16-bit Borland/Turbo C/C++ compilers/linkers. This is the **default**. Note: does not support **long**. Predefines **\_\_SMALLER\_C\_16\_\_**.
+* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. Note: does not support **long**. Predefines **\_\_SMALLER\_C\_16\_\_**.
+* **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks. Predefines **\_\_SMALLER\_C\_32\_\_**.
+* **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except global/static variables in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option or with assemblers not supporting multiple sections/segments like **FASM**. Note: does not support **long**.  Predefines **\_\_SMALLER\_C\_16\_\_**.
+* **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation (see -flat16 above)... Predefines **\_\_SMALLER\_C\_32\_\_**.
+* **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* mode (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. With this model you can have more than 64KB of code and more than 64KB of data. Individual data objects can be larger than 64KB as well (e.g. you can have large arrays). You're only limited by the amount of free "conventional" memory in DOS (e.g. up to some 500KB). Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to 32KB of code size. These limitations should not pose problems normally. Predefines **\_\_SMALLER\_C\_32\_\_** and **\_\_HUGE\_\_**.
 * **-no-externs** suppresses generation of **global** and **extern**. This may be useful when compiling one or more C files into one or more assembly files, concatenating all the assembly files into one and assembling it directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option).
 * **-label &lt;number&gt;** takes the initial number (non-negative integer; without the angle brackets) for numbered labels in the generated assembly code. Again, this may be useful when compiling one or more C files into assembly code and assembling it (possibly, after concatenation of multiple assembly files into one) as a single assembly file directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option). The generated assembly has at its end the **Next label number:** string followed by the label number that can be safely used as an input into **-label**. This lets you get unique numbered labels in the output of multiple runs of the compiler. Beware, **static** variables and functions will collide in concatenated assembly files if the same name is declared more than once. This option is to be used together with **-no-externs**.
 * **-use-gp** (MIPS only) This generates shorter lb/lbu/lw/sb/sw instructions with gp-register-relative addressing when reading/writing global variables. Note, this option may not always work due to the simplicity of its implementation. Use with caution.
@@ -203,7 +208,8 @@ If you omit the second file name, the compiler will output the generated assembl
 * **-no-leading-underscore** (x86 only; default for **MIPS** ) This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This is useful for compilation using the **ELF** format in **Linux**.
 * **-I dir** This adds a directory to the include file search path. Can be repeated multiple times. Required for inclusion of system headers using angle brackets, e.g. **#include \<stdio.h\>**.
 * **-D macro[=expansion text]** This defines a macro. When the **=expansion text** part is omitted, the macro is defined as **1**. Can be repeated multiple times.
-* **-verbose** will cause printing of the names of the functions being compiled and warnings
+* **-Wall** will cause printing of warnings
+* **-verbose** will cause printing of the names of the functions being compiled, also includes the **-Wall** option
 
 ## How do I compile Smaller C with itself?
 
@@ -301,5 +307,4 @@ Likewise, you can now (re)compile Smaller C into a **32-bit Linux ELF executable
 
 ## TODO
 
-* Implement a preprocessor
-* Implement a standard library (at least for DOS)
+* Implement or borrow a preprocessor
