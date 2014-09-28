@@ -48,8 +48,8 @@ Options:
 * **-o \<output executable file\>** Specifies the name of the executable file. If this option isn't given, the executable file will be named "a.out".
 * **-tiny** Must be specified when linking into DOS .COM programs using the tiny memory model (CS=DS=ES=SS, all code, data and stack are in the same segment).
 * **-small** Must be specified when linking into DOS .EXE programs using the small memory model (DS=ES=SS, all data and stack are in the same segment, but the code is in a separate segment, CS≠SS).
-* **-huge** Must be specified when linking into DOS .EXE programs using the huge memory model.
-* **-pe** or **-win** Must be specified when linking into Windows .EXE/PE programs.
+* **-huge** Must be specified when linking into DOS .EXE programs using the huge memory model. This model is specific to Smaller C and isn't compatible with huge models supported by other DOS compilers.
+* **-pe** or **-win** Must be specified when linking into Windows .EXE/PE programs. If the linker finds the symbol **\_\_dll_imports**, it will create a proper DLL import table. See [this example](https://github.com/alexfru/SmallerC/blob/master/v0100/tests/hw0.c) for how you could make that happen.
 * **-elf** Must be specified when linking into Linux/ELF programs.
 * **-flat16** Must be specified when linking into 16-bit flat executables similar to DOS .COM programs. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point.
 * **-flat32** Must be specified when linking into 32-bit flat executables. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point.
