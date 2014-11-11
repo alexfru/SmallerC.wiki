@@ -20,7 +20,7 @@ The output formats are: .COM, .EXE (for DOS), .EXE/PE (for Windows), ELF (for Li
 
 The linker can produce so-called "map files" that list the sections, the global public symbols and their addresses in memory and in the output executable file. These may be extremely useful for debugging since the linker does not store any debugging/symbolic information in the produced executables.
 
-You can specify the stack size for the tiny and small 16-bit memory models in DOS executables.
+You can specify the stack size for the tiny, small and huge memory models in DOS executables.
 
 You can override the default name of the entry point symbol.
 
@@ -40,7 +40,7 @@ Currently, the linker lacks byte order conversion and will not work with little-
 
 where input files are x86 ELF object files with the file extension ".o" and/or standard archive files (those that you make with the "ar" utility in Linux/UNIX) with the file extension ".a" and containing x86 ELF object files inside.
 
-If there are many input files, you can create a special text file listing all those input files and instead provide that file's name prefixed with the at (**@**) character. This is especially useful when linking in DOS, where command lines are restricted to some 120+ characters. You can store linking options in this file as well. The options and the file names must be separated by white space (spaces, tabs or new line characters, whichever you choose).
+If there are many input files, you can create a special text file listing all those input files and instead provide that file's name prefixed with the at (**@**) character. This is especially useful when linking in DOS, where command lines are restricted to some 120+ characters. You can store linking options in this file as well. The options and the file names must be separated by white space (spaces, tabs or new line characters, whichever you choose). **Note**: currently, spaces in file names aren't supported inside @-files.
 
 Since the linker supports many output formats and does not know which one is expected from it, the output format must always be specified explicitly with the appropriate option (one of: **-tiny**, **-small**, **-huge**, **-pe**, **-win**, **-elf**, **-flat16**, **-flat32**).
 
@@ -53,7 +53,7 @@ Options:
 * **-elf** Must be specified when linking into Linux/ELF programs.
 * **-flat16** Must be specified when linking into 16-bit flat executables similar to DOS .COM programs. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point.
 * **-flat32** Must be specified when linking into 32-bit flat executables. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point.
-* **-stack \<number\>** Specifies the stack size (in bytes) for the tiny and small 16-bit DOS memory models. To be used with the options **-tiny** and **-small**. If the option isn't given, the linker assumes **8192**. The number can be decimal, hex or octal (e.g. 8192, 0x2000 and 020000 would all specify the same value).
+* **-stack \<number\>** Specifies the stack size (in bytes) for the tiny, small and huge DOS memory models. To be used with the options **-tiny**, **-small** and **-huge**. If the option isn't given, the linker assumes **8192** for the tiny and small memory models and **32768** for the huge memory model. The number can be decimal, hex or octal (e.g. 8192, 0x2000 and 020000 would all specify the same value).
 * **-map \<somefile.map\>** Creates a map file with the sections and global public symbols and their locations in memory and in the output executable. This option is only useful for debugging.
 * **-entry \<name\>** Specifies the name of the entry point symbol. If this option isn't given, the entry point is assumed to be **\_\_start**. Note the two leading underscore characters. If you want a C function to be the default entry point, it must be named as either **\_start** (if the compiler prepends an underscore character by default or if using Smaller C with the option **-leading-underscore**) or **\_\_start** (if the compiler does not prepend any underscore characters or if using Smaller C with the option **-no-leading-underscore**).
 * **-origin \<number\>** Specifies the origin for the executable file as an integer constant, decimal, hex or octal (e.g. 10, 0xA or 012 would all specify the same value). In Windows/PE and Linux/ELF executables it's the image base address, the address in memory at which the PE/ELF headers will be loaded, which then will be followed by the code and data sections. In flat executables it's the address/offset in memory at which the first byte of the file will be loaded for execution. The (E)IP register is expected to have this address/offset at start. The first byte in flat executables is part of the first executable instruction. Example: when linking into DOS .COM executables, the implicit origin is naturally set to 0x100 by the linker itself. This option should typically be used only when making flat executables. In other cases the default origin value chosen by the linker should be sufficient.
