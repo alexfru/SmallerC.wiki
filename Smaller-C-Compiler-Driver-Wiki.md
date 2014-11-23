@@ -1,6 +1,8 @@
 # Smaller C Compiler Driver
 &nbsp;
 
+## Table of contents
+
 [What is Smaller C Compiler Driver?](#wiki-what-is-smaller-c-compiler-driver)
 
 [What features does Smaller C Compiler Driver have?](#wiki-what-features-does-smaller-c-compiler-driver-have)
