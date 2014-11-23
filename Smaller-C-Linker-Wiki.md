@@ -5,7 +5,7 @@
 
 [What is Smaller C linker?](#wiki-what-is-smaller-c-linker)
 
-[What features does the linker support?](#wiki-what-features-does-the-linker-support)
+[What features does the linker have?](#wiki-what-features-does-the-linker-have)
 
 [How do I compile the linker?](#wiki-how-do-i-compile-the-linker)
 
@@ -18,7 +18,7 @@
 Smaller C linker is a linker specifically designed to statically link x86 ELF object files produced by the Netwide Assembler (AKA NASM) into executable files. The linker can also link standard archive files containing such x86 ELF object files. The linker may be used either as part of Smaller C or as a standalone tool.
 The output formats are: .COM, .EXE (for DOS), .EXE/PE (for Windows), ELF (for Linux) and flat executables.
 
-## What features does the linker support?
+## What features does the linker have?
 
 The linker can produce so-called "map files" that list the sections, the global public symbols and their addresses in memory and in the output executable file. These may be extremely useful for debugging since the linker does not store any debugging/symbolic information in the produced executables.
 
