@@ -3,7 +3,7 @@
 
 [What is Smaller C Compiler Driver?](#wiki-what-is-smaller-c-compiler-driver)
 
-[What features does Smaller C Compiler Driver support?](#wiki-what-features-does-smaller-c-compiler-driver-support)
+[What features does Smaller C Compiler Driver have?](#wiki-what-features-does-smaller-c-compiler-driver-have)
 
 [How do I compile Smaller C Compiler Driver?](#wiki-how-do-i-compile-smaller-c-compiler-driver)
 
@@ -15,7 +15,7 @@
 
 Smaller C Compiler Driver (henceforth, driver) is a utility that simplifies the use of the Smaller C Core Compiler. It invokes the core compiler (smlrc), the assembler (nasm) and the linker (smlrl) as necessary and with appropriate parameters, making it easier to do common compilation tasks. It is expected to be the primary user interface for the compiler as a whole.
 
-## What features does Smaller C Compiler Driver support?
+## What features does Smaller C Compiler Driver have?
 
 The driver functions similarly to gcc, letting the user:
 * Compile, or, more appropriately, translate C files into assembly files for further compilation into object files or for inspection and troubleshooting
@@ -95,7 +95,7 @@ Compile one or more C files into assembly files (note the -S option):
 * **-elf** Same as **-linux**, except **-D _LINUX** isn't passed to the compiler and the standard library isn't linked.
 * **-flat16** Similar to **-tiny** and is useful for making flat 16-bit binaries similar to DOS .COM programs having the tiny memory model (CS=DS=ES=SS, all code, data and stack are in the same segment). The default origin is 0, but can be changed (see the **-origin** option). The type **long** isn't available in this model. Passes **-seg16** to the core compiler and **-flat16** to the linker. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point. The standard library isn't linked.
 * **-flat32** Similar to **-flat16**. Can be useful for creating simple 32-bit hobby OSes or something similar. The default origin is 0, but can be changed (see the **-origin** option). Passes **-seg32** to the core compiler and **-flat32** to the linker. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point. The standard library isn't linked.
-* **-c** Omit linking, compile only. If used together with the **-o** option and the output name ends in **.a**, a library is created out of the object files.
+* **-c** Skip linking, compile only. If used together with the **-o** option and the output name ends in **.a**, a library is created out of the object files.
 * **-S** Compile to assembly instead of to object file(s). To be used with **-c**.
 * **-I\<path\>** (passed to the core compiler) This adds a directory to the include file search path. This is for **#include "file.h"** kind of includes.
 * **-SI\<path\>** (passed to the core compiler) This adds a directory to the system include file search path. This is for **#include \<stdio.h\>** kind of includes.
