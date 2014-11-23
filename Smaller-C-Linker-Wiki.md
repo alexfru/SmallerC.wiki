@@ -1,6 +1,8 @@
 # Smaller C Linker
 &nbsp;
 
+## Table of contents
+
 [What is Smaller C linker?](#wiki-what-is-smaller-c-linker)
 
 [What features does the linker support?](#wiki-what-features-does-the-linker-support)
