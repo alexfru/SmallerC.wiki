@@ -49,7 +49,7 @@ Since the linker supports many output formats and does not know which one is exp
 Options:
 * **-o \<output executable file\>** Specifies the name of the executable file. If this option isn't given, the executable file will be named "a.out".
 * **-tiny** Must be specified when linking into DOS .COM programs using the tiny memory model (CS=DS=ES=SS, all code, data and stack are in the same segment).
-* **-small** Must be specified when linking into DOS .EXE programs using the small memory model (DS=ES=SS, all data and stack are in the same segment, but the code is in a separate segment, CS≠SS).
+* **-small** Must be specified when linking into DOS .EXE programs using the small memory model (DS=ES=SS, all data and stack are in the same segment, but the code is in a separate segment, CS≠SS). Your program should load registers DS and ES with the value of register SS at the time of start. See [this example](https://github.com/alexfru/SmallerC/blob/master/v0100/tests/lnktst1.asm) and [its second part](https://github.com/alexfru/SmallerC/blob/master/v0100/tests/lnktst1b.asm).
 * **-huge** Must be specified when linking into DOS .EXE programs using the huge memory model. This model is specific to Smaller C and isn't compatible with huge models supported by other DOS compilers.
 * **-pe** or **-win** Must be specified when linking into Windows .EXE/PE programs. If the linker finds the symbol **\_\_dll_imports**, it will create a proper DLL import table. See [this example](https://github.com/alexfru/SmallerC/blob/master/v0100/tests/hw0.c) for how you could make that happen.
 * **-elf** Must be specified when linking into Linux/ELF programs.
