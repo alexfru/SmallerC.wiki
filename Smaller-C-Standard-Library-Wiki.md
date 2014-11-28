@@ -17,6 +17,10 @@
 
 [System call exposure](#system-call-exposure)
 
+[Multithreading](#multithreading)
+
+[Recompiling](#recompiling)
+
 ## Current status
 
 The standard library is mostly complete for DOS and Windows and is already usable. In fact, the precompiled Smaller C binaries have been compiled with Smaller C and linked with the Smaller C standard library. Most of the compiler tests in this repository also successfully work with the library. This shows some maturity. The Linux version of the standard library is planned, but there's no ETA.
@@ -70,7 +74,7 @@ creat()
 
 open() (doesn't fully support O_APPEND since it's not directly supported by DOS/Windows system calls)
 
-### iso646.h
+### iso646.h (C99)
 
 and, and_eq, bitand, bitor, compl, not, not_eq, or, or_eq, xor, xor_eq
 
@@ -412,11 +416,11 @@ Note, these functions haven't been thoroughly tested.
 
 ## Unsupported headers
 
-### complex.h
+### complex.h (C99)
 
 Floating point types aren't supported by Smaller C.
 
-### fenv.h
+### fenv.h (C99)
 
 Floating point types aren't supported by Smaller C.
 
@@ -424,7 +428,7 @@ Floating point types aren't supported by Smaller C.
 
 Floating point types aren't supported by Smaller C.
 
-### inttypes.h
+### inttypes.h (C99)
 
 Some of the functions can be implemented, but most macros require a more or less complete preprocessor, which Smaller C does not have at the moment.
 
@@ -432,19 +436,19 @@ Some of the functions can be implemented, but most macros require a more or less
 
 Floating point types aren't supported by Smaller C.
 
-### stdbool.h
+### stdbool.h (C99)
 
 The type bool requires a special type, _Bool, to be supported by the compiler internally. This may be implemented in the future.
 
-### tgmath.h
+### tgmath.h (C99)
 
 Floating point types aren't supported by Smaller C.
 
-### wchar.h
+### wchar.h (C99)
 
 The type wchar_t and wide characters and wide string literals aren't supported by Smaller C. Further, it looks like this functionality may need to be implemented differently for different platforms.
 
-### wctype.h
+### wctype.h (C99)
 
 The type wchar_t and wide characters and wide string literals aren't supported by Smaller C. Further, it looks like this functionality may need to be implemented differently for different platforms.
 
@@ -459,3 +463,21 @@ Some of conio.h, dos.h, etc functionality (e.g. clrscr(), kbhit(), getche(), int
 ## System call exposure
 
 DOS, Windows and Linux provide a lot of system calls with documented public APIs. Many of them are usually accessible with other compilers via dedicated system header files. However, there's no goal to make all of them accessible via e.g. \<Windows.h\> in the library or in some other way. The primary focus of Smaller C is on what's defined in the language standard and thus on what is required in the standard library. Everything else is secondary.
+
+## Multithreading
+
+The library does not support multithreading.
+
+## Recompiling
+
+You can recompile the library. First, make sure you can successfully compile a hello-world-type of simple application. If that works, that means the compiler can successfully find system header files, which will be needed.
+
+Change the current directory to srclib and then do:
+
+> smlrcc @lcw.txt
+
+> smlrcc @lcdh.txt
+
+> smlrcc @lcds.txt
+
+This will produce files lcdh.a, lcds.a and lcw.a. You can then copy them into directory lib and try to use.
