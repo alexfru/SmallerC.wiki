@@ -15,6 +15,8 @@
 
 [DOS compatibility](#dos-compatibility)
 
+[System call exposure](#system-call-exposure)
+
 ## Current status
 
 The standard library is mostly complete for DOS and Windows and is already usable. In fact, the precompiled Smaller C binaries have been compiled with Smaller C and linked with the Smaller C standard library. Most of the compiler tests in this repository also successfully work with the library. This shows some maturity. The Linux version of the standard library is planned, but there's no ETA.
@@ -453,3 +455,7 @@ POSIX compatibility is rudimentary. It is not planned to extend it much beyond w
 ## DOS compatibility
 
 Some of conio.h, dos.h, etc functionality (e.g. clrscr(), kbhit(), getche(), intr(), etc) may be implemented in the future.
+
+## System call exposure
+
+DOS, Windows and Linux provide a lot of system calls with documented public APIs. Many of them are usually accessible with other compilers via dedicated system header files. However, there's no goal to make all of them accessible via e.g. \<Windows.h\> in the library or in some other way. The primary focus of Smaller C is on what's defined in the language standard and thus on what is required in the standard library. Everything else is secondary.
