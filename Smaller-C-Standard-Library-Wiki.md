@@ -194,7 +194,7 @@ FOPEN_MAX, TMP_MAX
 
 FILENAME_MAX, L_tmpnam
 
-fopen()
+fopen() (doesn't support "a+" mode because it's not supported by DOS/Windows directly. "a" should work, though)
 
 fflush()
 
