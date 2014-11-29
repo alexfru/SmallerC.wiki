@@ -196,6 +196,8 @@ FILENAME_MAX, L_tmpnam
 
 fopen() (doesn't support "a+" mode because it's not supported by DOS/Windows directly. "a" should work, though)
 
+freopen() (doesn't support "a+"; doesn't support changing file mode when filename==NULL)
+
 fflush()
 
 fclose()
@@ -245,8 +247,6 @@ vsscanf(), sscanf()
 fileno() (POSIX)
 
 __ftell(), __fseek() (Smaller C-specific; these are similar to ftell() and fseek(), but offsets are passed/returned via a pointer to fpos_t and fpos_t consists of 2 16-bit integers as opposed to 1 32-bit integer; these functions are intended for the tiny and small memory models in which 32-bit/long types aren't supported; these two functions haven't been thoroughly tested)
-
-Note that freopen() is planned, but there's no ETA.
 
 ### stdlib.h
 
