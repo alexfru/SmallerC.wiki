@@ -65,6 +65,7 @@ Options:
 
 * The linker has only been tested with x86 ELF object files produced by NASM. It may not support object files produced by e.g. GNU as or gcc.
 * The linker supports relocation types **R_386_32** (1), **R_386_PC32** (2) and their 16-bit extensions **R_386_16** (20) and **R_386_PC16** (21).
+* The linker does not check or warn when 16-bit and 32-bit relocations are present at the same time in the input object files. If you mix and match 16-bit and 32-bit code, you must know what you're doing.
 * The linker does not support **SHT_RELA** relocation sections.
 * The linker does not support weak symbols (**STB_WEAK**).
 * The linker does not support dynamic linking.
