@@ -58,7 +58,7 @@ ERANGE
 
 errno
 
-Note that the C standard does not define most of the E\* macros, which are system-specific. As of now, there's only ERANGE supported.
+Note that the C standard does not define most of the E\* macros, which are system-specific. As of now, there's only ERANGE supported and errno is never set to anything else than 0 and ERANGE.
 
 ### fcntl.h (POSIX)
 
@@ -134,7 +134,7 @@ NULL
 
 size_t, ptrdiff_t
 
-Note that the offsetof(type, member) macro requires a more or less complete preprocessor, which Smaller C does not have at the moment. But you can implement it in-place as simply **((unsigned)&((type\*)0)->member)**.
+Note that the **offsetof(type, member)** macro requires a more or less complete preprocessor, which Smaller C does not have at the moment. But you can implement it in-place as simply **((unsigned)&((type\*)0)->member)**.
 
 ### stdint.h (C99)
 
@@ -458,7 +458,7 @@ POSIX compatibility is rudimentary. It is not planned to extend it much beyond w
 
 ## DOS compatibility
 
-Some of conio.h, dos.h, etc functionality (e.g. clrscr(), kbhit(), getche(), intr(), etc) may be implemented in the future.
+Some of conio.h, dos.h, etc functionality (e.g. clrscr(), kbhit(), getche(), intr(), etc), commonly found in compilers for DOS such as Borland/Turbo C/C++, Open Watcom C/C++ and Microsoft C/Visual C++, may be implemented in the future.
 
 ## System call exposure
 
