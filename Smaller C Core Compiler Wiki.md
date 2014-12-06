@@ -91,8 +91,8 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * the _compound statement_, **{}**
 * **if**, **else**
 * **goto**
-* **while**, **do**, **for** (C89-style, without variable declaration as in **for(int i=0;;)**), **break**, **continue**
-* **switch**, **case**, **default** (simplified to only support what you usually see or write, no weird stuff like [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
+* **while**, **do**, **for** (C99/C++-style, supporting variable declaration as in **for(int i=0;;)**), **break**, **continue**
+* **switch**, **case**, **default**
 * **return**
 * **asm("assembly code");** The inline assembly code is output verbatim to the output file or console.
 * **#line**, e.g. **#line 123**, **#line 234 "file1.c"** (or gcc-style: **#123**, **#234 "file1.c"**)
@@ -113,8 +113,6 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * structure/union _bit-fields_ and _flexible array members_
 * **const**, **volatile** (they are treated as white space; everything is de facto volatile-ish)
 * _tentative declarations_ (if you don't know what they are, you shouldn't probably worry)
-* C99/C++-style **for** with variable declaration as in **for(int i=0;;)**
-* _weird_ **switch()** statements (e.g. [Duff's Device](http://en.wikipedia.org/wiki/Duff%27s_device))
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax, e.g. **int add(a, b) int a; int b; { return a + b; }**
 * _Implicit int_, e.g. **static x = 1; const y = 2; main(void) {}** must be **static int x = 1; const int y = 2; int main(void) {}**.
@@ -144,7 +142,6 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * 16-bit versions of the compiler (except if compiled with the **-huge** option) will not compile your C code into 32-bit assembly
 * only fully-bracketed (sic) initialization of arrays is supported, hence you can write **int a[2][2] = { { 1, 2 }, { 3, 4 } };** but not **int a[2][2] = { 1, 2, 3, 4 };**
 * there are no redeclaration checks currently, e.g. **int i, i;** is considered valid, the first **i** is obscured by the second **i**. If **i** is a global variable, you'll get an assembly- or link-time error. Likewise, if you define several local variables (or struct/union members) with the same name (which normally should result in a compile-time error), only the last one will be visible. Similarly, function prototypes should match those of function definitions or bad things may happen at run time.
-* there are no checks for duplicate **case** constants, e.g. **switch (a) { case 2: break; case 2: break; }**. The first matching label will be taken.
 * there are no checks for the missing **return** statement at the end of the function
 * there are no type checks in the assignment operator **=** and in function parameter passing. Values of types **char**, **int**, **void***, **struct someTag***, **_type_***, etc can be freely assigned to one another or passed as one another or returned as one another
 * functions returning **char**, **signed char**, **unsigned char**, **short** and **unsigned short** have to zero- or sign-extend (depending on _signedness_ of the particular **char** or **short** type) the return value to fill the entire _ax_ or _eax_ register ( **x86**; _ax_ for 16-bit code, _eax_ for 32-bit code) or the _v0_ register ( **MIPS** ).
