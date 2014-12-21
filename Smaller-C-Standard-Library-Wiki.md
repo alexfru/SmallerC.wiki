@@ -23,7 +23,7 @@
 
 ## Current status
 
-The standard library is mostly complete for DOS and Windows and is already usable. In fact, the precompiled Smaller C binaries have been compiled with Smaller C and linked with the Smaller C standard library. Most of the compiler tests in this repository also successfully work with the library. This shows some maturity. The Linux version of the standard library is planned, but there's no ETA.
+The standard library is mostly complete for DOS, Windows and Linux and is already usable. In fact, the precompiled Smaller C binaries have been compiled with Smaller C and linked with the Smaller C standard library. Most of the compiler tests in this repository also successfully work with the library. This shows some maturity.
 
 ## Minimum OS versions
 
@@ -37,6 +37,9 @@ The DOS version of the library requires one of:
 The Windows version of the library requires one of:
 * Client OS: Windows XP or better
 * Server OS: Windows Server 2003 or better
+
+The Linux version of the library requires:
+* Ubuntu 12.04 LTS or better (none of the other distros has been tested)
 
 ## Supported headers and functions
 
@@ -322,7 +325,7 @@ CLOCKS_PER_SEC
 
 struct tm
 
-clock()
+clock() (on Linux uses times()'s tms_utime + tms_stime and assumes sysconf(_SC_CLK_TCK)==100)
 
 time()
 
@@ -341,6 +344,10 @@ Note that most of functions operate with the type time_t, which is 32-bit. 32-bi
 Note that difftime() cannot be implemented correctly in Smaller C because it returns a double. Floating point types aren't supported by Smaller C.
 
 Note that DOS implementations of all time functions operate with local time (and never UTC/GMT) since there's no standard way to set and maintain time zones and such in DOS. In the future these functions could be re-implemented to rely on the value of the environment variable **TZ**, commonly found in UNIX-like systems.
+
+Windows implementations of localtime() and mktime() use SystemTimeToTzSpecificLocalTime() and TzSpecificLocalTimeToSystemTime() and no other data sources to perform local to/from UTC/GMT time conversions.
+
+Linux implementations of localtime() and mktime() use the gettimeofday system call and no other data sources to perform local to/from UTC/GMT time conversions.
 
 ### unistd.h (POSIX)
 
@@ -466,7 +473,7 @@ DOS, Windows and Linux provide a lot of system calls with documented public APIs
 
 ## Multithreading
 
-The library does not support multithreading.
+The library is not multithreading-safe.
 
 ## Recompiling
 
@@ -474,10 +481,12 @@ You can recompile the library. First, make sure you can successfully compile a h
 
 Change the current directory to srclib and then do:
 
-> smlrcc @lcw.txt
-
 > smlrcc @lcdh.txt
 
 > smlrcc @lcds.txt
 
-This will produce files lcdh.a, lcds.a and lcw.a. You can then copy them into directory lib and try to use.
+> smlrcc @lcw.txt
+
+> smlrcc @lcl.txt
+
+This will produce files lcdh.a, lcds.a, lcw.a and lcl.a. You can then copy them into directory lib and try to use.
