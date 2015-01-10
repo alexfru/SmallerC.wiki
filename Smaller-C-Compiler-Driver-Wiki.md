@@ -25,6 +25,7 @@ The driver functions similarly to gcc, letting the user:
 * Link object and archive files into DOS, Windows, Linux and flat executables
 * Compile and link C, assembly, object and archive files into executables, all in one command
 * Specify compilation options and define macros at compile time (as opposed to defining the macros in the source code)
+* Preprocess C files with gcc (off by default; use either a dedicated command line option or a dedicated environment variable to enable)
 
 ## How do I compile Smaller C Compiler Driver?
 
@@ -73,13 +74,14 @@ Compile one or more C files into assembly files (note the -S option):
 > smlrcc -linux -c -S file8.c file9.c
 
 **Input file types**:
-* **.c**: C source code
-* **.i**: C source code (intended for preprocessed C code; currently handled the same way as **.c**)
+* **.c**: C source code (unpreprocessed C code, can be preprocessed with gcc)
+* **.i**: C source code (preprocessed C code)
 * **.asm**: assembly source code (for NASM)
 * **.o**: 16/32-bit x86 ELF object file (produced with NASM's **-f elf** option)
 * **.a**: library/archive containing **.o** files
 
 **Options**:
+* **-ppg** Invokes gcc to preprocess C files. Alternatively, you can set the environment variable **SMLRPPG** to avoid passing -ppg to smlrcc every time. The variable's value doesn't matter an the moment, but you may set **SMLRPPG=gcc**.
 * **-o \<output assembly/object/archive/executable file\>** Specifies the name of the output file. If you're making an executable and this option isn't given, the executable file will be named **aout.com** (if you use **-dost** or **-tiny**), **aout.exe** (if you use **-doss**, **-small**, **-dosh**, **-huge**, **-win** or **-pe**), **a.out** (if you use **-linux** or **-elf**) or **aout.bin** (if you use **-flat16** or **-flat32**). If you're compiling to an object file and this option isn't given, the object file will be named the same as the input file but will have the **.o** extension. Likewise, if you're translating C code to assembly code (for that you need the **-c** and **-S** options) and this option isn't given, the assembly file will be named the same as the C file but will have the **.asm** extension.
 * **-stack \<number\>** (passed to the linker) Specifies the stack size (in bytes) for the tiny, small and huge DOS memory models. To be used with the options **-dost**, **-tiny**, **-doss**, **-small**, **-dosh**, **-huge**. If the option isn't given, the linker assumes **8192** for the tiny and small memory models and **32768** for the huge memory model. The number can be decimal, hex or octal (e.g. 8192, 0x2000 and 020000 would all specify the same value).
 * **-map \<somefile.map\>** (passed to the linker) Creates a map file of the output executable listing the sections and global public symbols and their locations in memory and in the executable. This option is only useful for debugging.
