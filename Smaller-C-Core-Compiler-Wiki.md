@@ -69,7 +69,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **short**, **unsigned short**
 * **int**, **unsigned int**
 * **long**, **unsigned long** (only in 32-bit and huge mode(l)s)
-* **struct**, **union** (can only be passed to and returned from functions "by reference", not by value)
+* **struct**, **union** (can be passed to and returned from functions by value on x86 only, "by reference" everywhere)
 * **#pragma pack()** (mostly useless for MIPS because it can't access misaligned memory locations and the MIPS code generator doesn't provide a solution for that)
 * **enum**
 * _functions_
@@ -107,7 +107,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 
 ## What features are NOT supported by Smaller C?
 
-* most of the _preprocessor_ (but you can use preprocessors from gcc, pcc and Open Watcom C/C++)
+* most of the _preprocessor_ (but you can use preprocessors from gcc, pcc and Open Watcom C/C++; smlrcc has an option (**-ppg**) to invoke gcc as a preprocessor)
 * _wide_ characters and _wide_ string literals, e.g. **L'a'**, **L"string"**
 * **long long**
 * structure/union _bit-fields_ and _flexible array members_
@@ -126,6 +126,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 
 * x86: stack-based calling convention: all arguments go onto the stack (order: the first argument is on top of the stack), the caller cleans up the stack after the call, the return value is in **(e)ax**.
 * MIPS: standard stack-based calling convention: the first 4 arguments go into **a0**-**a3** (stack space is always reserved for the first 4 arguments (even if none passed) as if they were passed on the stack), the rest go onto the stack (order: the first argument, if it was pushed, would appear on top of the stack), the caller cleans up the stack after the call, the return value is in **v0**.
+* When you pass a structure to a function by value, the entire structure is pushed onto the stack, where it occupies an integral number of machine words (that is, some padding may be added at the end so as to preserve argument alignment on the stack). In order to receive a structure by value from a function, an implicit/hidden argument is passed to the function before function's first formal argument/parameter (if any) and this implicit argument points to the location where the function will store its return value.
 
 ## Limitations and implementation details
 
@@ -137,7 +138,8 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **long** and **unsigned long** are 32-bit (if supported by the mode(l))
 * **enum** types and constants are always of type and size of **int**
 * Type specifiers cannot occur in an arbitrary order. For example, you can write **unsigned char**, **long int**, but you can't write **char unsigned**, **int long**. The order is: **signed**/**unsigned** then **short**/**long** then **char**/**int**
-* **structures** and **unions** can only be passed to and returned from functions "by reference", not by value
+* **structures** and **unions** can only be passed to and returned from functions "by reference" on non-x86 architectures, not by value; only the x86 implements passing and returning by value at the moment
+* Run-time checks for stack overflow aren't generated and compile-time checks are virtually nonexistent. Be careful with recursion and passing and returning structures by value. Note, a temporary object is always allocated on the stack for receiving (by value) a structure from a function even if the function's return value is immediately assigned to another structure, e.g. in a situation like this **{ static struct S s; s = f(); }** a temporary object receives the value returned by **f()** and then the temporary object is copied to **s**. A temporary object exists until the end of the expression, in which it is created. Even so, it's advised to pass and return by value only relatively small structures
 * Large decimal integer constants without a **U** suffix (such as 32768 in 16-bit mode(l)s and 2147483648 or 2147483648L in 32-bit mode(l)s) not fitting into type signed int may cause compilation errors. Long story short, you'll probably have to append the **U** suffix to the constant (e.g. 32768U, 2147483648U, 2147483648UL) recompile the code and forget about it. Now, the long story. If a decimal constant has no suffix, its type must be either int or long or, depending on the version of the C standard that the compiler implements, a) unsigned long (ANSI C/C89) or b) long long (C99). The compiler chooses the first type from this list that can represent the constant. If the decimal constant has an **L** suffix only, its type must be either long or, depending on the version of the C standard that the compiler implements, a) unsigned long (ANSI C/C89) or b) long long (C99). Again, the compiler chooses the first type that can represent the constant. If the decimal constant has the **U** suffix only, its type must be either unsigned int or unsigned long or unsigned long long (long long is C99 only). As usual, the compiler chooses the first type that can represent the constant. If the decimal constant has the **U** suffix and the **L** suffix (just one L), its type must be either unsigned long or unsigned long long (long long is C99 only). And the compiler still chooses the first type from this list that can represent the constant. As you can see, there's ambiguity as to what type a large decimal constant should be. In ANSI C/C89 it may be of type unsigned long, while in C99 it may be of type long long. In some cases this ambiguity can lead to changing the behavior of the code and thus to its breakage. Smaller C does not support long long as of now and while it might seem reasonable to adopt the ANSI C approach here, it would hide a portability issue that is easily detectable and correctable. I chose to turn this portability issue into a compilation error. Another reason why you can run into this compilation error is that in 16-bit modes Smaller C does not support type long (which, btw, has to have 32 bits or more per the language standard) and what could've become long simply can't because there's no type for it.
 * 16-bit versions of the compiler (except if compiled with the **-huge** option) will not compile your C code into 32-bit assembly
 * only fully-bracketed (sic) initialization of arrays is supported, hence you can write **int a[2][2] = { { 1, 2 }, { 3, 4 } };** but not **int a[2][2] = { 1, 2, 3, 4 };**
