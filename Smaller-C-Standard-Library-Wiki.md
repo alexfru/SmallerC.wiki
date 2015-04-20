@@ -27,7 +27,7 @@ The standard library is mostly complete for DOS, Windows and Linux and is alread
 
 ## Minimum OS versions
 
-The library is implemented on top of system calls of DOS, Windows and Linux (Linux version is still TBD).
+The library is implemented on top of system calls of DOS, Windows and Linux.
 
 The DOS version of the library requires one of:
 * MS-DOS 4.01 or better, i80386 CPU or better
@@ -129,7 +129,7 @@ Note that currently signal() and raise() do nothing and return an error.
 
 va_list
 
-Note that the macros va_start(), va_arg(), va_end() and va_copy() aren't available at the moment because they can only be implemented with a more or less complete preprocessor, which Smaller C does not have at the moment. If you want to implement a function with a variable number of parameters like printf(), see how printf() is implemented.
+Note that the macros va_start(), va_arg(), va_end() and va_copy() aren't available at the moment because they can only be implemented with a more or less complete preprocessor, which Smaller C does not have at the moment. If you want to implement a function with a variable number of parameters like printf(), see how printf() is implemented. Alternatively, you can instruct smlrcc to use gcc as an external preprocessor (e.g. via option **-ppg**), in which case the va_\*() macros will be made available to gcc and you'll be able to use them.
 
 ### stddef.h
 
@@ -138,6 +138,7 @@ NULL
 size_t, ptrdiff_t
 
 Note that the **offsetof(type, member)** macro requires a more or less complete preprocessor, which Smaller C does not have at the moment. But you can implement it in-place as simply **((unsigned)&((type\*)0)->member)**.
+Alternatively, you can instruct smlrcc to use gcc as an external preprocessor (e.g. via option **-ppg**), in which case the macro will be made available to gcc and you'll be able to use it.
 
 ### stdint.h (C99)
 
@@ -257,6 +258,8 @@ NULL
 
 size_t
 
+div_t, ldiv_t
+
 EXIT_SUCCESS, EXIT_FAILURE
 
 abort() (uses **exit(EXIT_FAILURE)** instead of **raise(SIGABRT)**)
@@ -272,6 +275,10 @@ malloc(), calloc(), free(), realloc()
 abs()
 
 labs() (available in 32-bit and huge memory models only)
+
+div()
+
+ldiv() (available in 32-bit and huge memory models only)
 
 atoi()
 
