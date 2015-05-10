@@ -175,7 +175,7 @@ The compilation steps are pretty much the same as for x86. If you want to compil
 
 If you want to compile Smaller C for [RetroBSD (MIPS)](http://retrobsd.org/), you can do it like so (you'll need the [ice2aout](https://github.com/alexfru/icacheMips) tool):
 
-> pic32-gcc -nostdinc -nostartfiles -ffreestanding -nostdlib -nodefaultlibs -mno-peripheral-libs -X -T smlrcrb.ld -DNO_ANNOTATIONS -DNO_PREPROCESSOR -DNO_PPACK -D__SMALLER_C__ -D__SMALLER_C_SCHAR__ -D__SMALLER_C_32__ -D_RETROBSD -DMIPS smlrcrb.s lb.c smlrc.c -Os -o smlrcrb.elf
+> pic32-gcc -nostdinc -nostartfiles -ffreestanding -nostdlib -nodefaultlibs -mno-peripheral-libs -X -T smlrcrb.ld -DNO_ANNOTATIONS -DNO_PREPROCESSOR -DNO_PPACK -DNO_EXTRA_WARNS -DNO_STRUCT_BY_VAL -DSYNTAX_STACK_MAX=2568 -DSTATIC -D__SMALLER_C__ -D__SMALLER_C_SCHAR__ -D__SMALLER_C_32__ -D_RETROBSD -DMIPS smlrcrb.s lb.c smlrc.c -Os -o smlrcrb.elf
 
 > ice2aout smlrcrb.elf smlrc
 
@@ -192,21 +192,17 @@ or like this (in Linux):
 If you omit the second file name, the compiler will output the generated assembly code to the standard output (console).
 
 **Options**:
-* **-seg16t** (x86 only) This chooses 16-bit output and wraps code and data into separate **SEGMENT** blocks. The segment declarations are compatible with 16-bit Borland/Turbo C/C++ compilers/linkers. This is the **default**. Note: does not support **long**. Predefines **\_\_SMALLER\_C\_16\_\_**.
-* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. Note: does not support **long**. Predefines **\_\_SMALLER\_C\_16\_\_**.
+* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. This is the **default**. Note: does not support **long**. Predefines **\_\_SMALLER\_C\_16\_\_**.
 * **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks. Predefines **\_\_SMALLER\_C\_32\_\_**.
-* **-flat16** (x86 only) This chooses 16-bit output and does no code from data separation (except global/static variables in function bodies, they are jumped over). This may be useful for producing flat 16-bit binaries (like .COM in DOS) directly with NASM, using the **-f bin** option or with assemblers not supporting multiple sections/segments like **FASM**. Note: does not support **long**.  Predefines **\_\_SMALLER\_C\_16\_\_**.
-* **-flat32** (x86 only) This chooses 32-bit output and does no code from data separation (see -flat16 above)... Predefines **\_\_SMALLER\_C\_32\_\_**.
 * **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* mode (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. With this model you can have more than 64KB of code and more than 64KB of data. Individual data objects can be larger than 64KB as well (e.g. you can have large arrays). You're only limited by the amount of free "conventional" memory in DOS (e.g. up to some 500KB). Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to 32KB of code size. These limitations should not pose problems normally. Predefines **\_\_SMALLER\_C\_32\_\_** and **\_\_HUGE\_\_**.
 * **-winstack** (x86 only) This option is to be used together with **-seg32**. It causes proper stack growth on Windows by calling an equivalent of the Visual C++ **_chkstk()** function to touch/probe stack pages and move the process guard page whenever necessary (when a function allocates 4096 or more bytes for local variables). If the guard page isn't moved, stack accesses beyond it will cause the process to crash.
 * **-no-externs** suppresses generation of **global** and **extern**. This may be useful when compiling one or more C files into one or more assembly files, concatenating all the assembly files into one and assembling it directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option).
 * **-label &lt;number&gt;** takes the initial number (non-negative integer; without the angle brackets) for numbered labels in the generated assembly code. Again, this may be useful when compiling one or more C files into assembly code and assembling it (possibly, after concatenation of multiple assembly files into one) as a single assembly file directly into an executable binary without using a linker (e.g. using NASM's **-f bin** option). The generated assembly has at its end the **Next label number:** string followed by the label number that can be safely used as an input into **-label**. This lets you get unique numbered labels in the output of multiple runs of the compiler. Beware, **static** variables and functions will collide in concatenated assembly files if the same name is declared more than once. This option is to be used together with **-no-externs**.
-* **-use-gp** (MIPS only) This generates shorter lb/lbu/lw/sb/sw instructions with gp-register-relative addressing when reading/writing global variables. Note, this option may not always work due to the simplicity of its implementation. Use with caution.
 * **-signed-char** This makes **char** signed. This is the **default**.
 * **-unsigned-char** This makes **char** unsigned.
-* **-ctor-fxn function_name** This inserts "call \_function_name" at the beginning of the code generated for **main()**. Apparently, this is what the modern **gcc** (32-bit MinGW gcc 4.6.2) does to construct objects (C++?) and initialize some data prior to executing **main()**. It calls **__main()**. So you may need to use **-ctor-fxn __main** or **-ctor-fxn _main** if you're bootstrapping Smaller C with gcc. Note: this option only works together with **-seg32**.
 * **-leading-underscore** (x86 only) This prefixes global C identifiers with an underscore, so you get labels like **_main** for **main()** and **_printf** for **printf()** in the assembly code. This is the **default**.
-* **-no-leading-underscore** (x86 only; default for **MIPS** ) This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This is useful for compilation using the **ELF** format in **Linux**.
+* **-no-leading-underscore** (x86 only; default for **MIPS** ) This results in no underscore prefixing of global C identifiers and you get assembly labels **main** and **printf** for **main()** and **printf()** respectively. This may be useful for compilation using the **ELF** format in **Linux**.
+* **-nobss** This causes static variables that are implicitly initialized with 0 to be put into the **.data** section instead of the **.bss** section.
 * **-I dir** This adds a directory to the include file search path. Can be repeated multiple times. Header files in double quotes, e.g. **#include "myfile.h"**, are first looked for in the current directory (note that the current directory isn't necessarily the same directory that contains the file that does #include "myfile.h"), then in the directories specified with the **-I** option, then in the directories specified with the **-SI** option.
 * **-SI dir** This adds a directory to the system include file search path. Can be repeated multiple times. Required for inclusion of system headers using angle brackets, e.g. **#include \<stdio.h\>**.
 * **-D macro[=expansion text]** This defines a macro. When the **=expansion text** part is omitted, the macro is defined as **1**. Can be repeated multiple times.
@@ -215,76 +211,41 @@ If you omit the second file name, the compiler will output the generated assembl
 
 ## How do I compile Smaller C with itself?
 
-First, **compile** Smaller C using your favorite C compiler into e.g. smlrc.exe.
+It is recommended to compile it via smlrcc (use pre-compiled smlrcc, smlrc, smlrl and libraries), e.g:
 
-Next, **compile** it to assembly code using
+For DOS:
+> smlrcc -dosh -Wall smlrc.c -o smlrcdh.exe
 
-either (for DJGPP gcc)
-> smlrc.exe -seg32 smlrc.c smlrcdj.asm
+For Windows:
+> smlrcc -win -Wall smlrc.c -o smlrcw.exe
 
-or (for MinGW gcc)
-> smlrc.exe -ctor-fxn __main -seg32 smlrc.c smlrcmingw.asm
+For Linux:
+> smlrcc -linux -Wall smlrc.c -o smlrcl
 
-or (for Linux gcc):
-> ./smlrc -no-leading-underscore -seg32 smlrc.c smlrclinux.asm
-
-or (for Linux gcc, targeting **MIPS** ):
-> ./smlrc -D MIPS smlrc.c smlrclinuxmips.s
-
-**Note**: If you have compiled Smaller C with a compiler that implements ints as 16-bit (or smaller than 32-bit), Smaller C won't be able to compile code with the **-seg32**, **-flat32** and **-huge** options.
-
-Then **assemble** (you'll need **NASM 2.03** or better) the resultant assembly code using
-
-either (for DJGPP gcc)
-> nasm.exe -f coff smlrcdj.asm -o smlrcdj.o
-
-or (for MinGW and other gcc's)
-> nasm.exe -f elf smlrcmingw.asm -o smlrcmingw.o
-
-or
-> nasm -f elf smlrclinux.asm -o smlrclinux.o
-
-or (for Linux gcc, targeting **MIPS** ):
-> gcc -c smlrclinuxmips.s -o smlrclinuxmips.o
-
-or alternatively (for Linux GNU as, targeting **MIPS** ):
-> as smlrclinuxmips.s -o smlrclinuxmips.o
-
-Finally, **link** the object file with your "favorite" compiler's standard library using
-
-either (for DJGPP gcc)
-> gcc.exe smlrcdj.o -o smlrcdj.exe
-
-or (for MinGW and other gcc's)
-> gcc.exe smlrcmingw.o -o smlrcmingw.exe
-
-or
-> gcc smlrclinux.o -o smlrclinux
-
-or (for Linux gcc, targeting **MIPS** ):
-> gcc smlrclinuxmips.o -o smlrclinuxmips
+For Linux gcc, targeting **MIPS**:
+> smlrcc -linux -D MIPS -Wall smlrc.c -o smlrclmips
 
 **ALSO**, you can now (re)compile Smaller C into a **16-bit DOS .EXE** with a precompiled/crosscompiled Smaller C, say smlrc.exe, and NASM, **without any linker**, like this:
 
-> smlrc.exe -seg16 -no-externs lb.c lb.asm
+> smlrc.exe -nobss -seg16 -no-externs lb.c lb.asm
 
-> smlrc.exe -seg16 -no-externs -label 1001 -D NO_ANNOTATIONS -D NO_EXTRAS smlrc.c smlrc.asm
+> smlrc.exe -nobss -seg16 -no-externs -label 1001 -D NO_ANNOTATIONS -D NO_EXTRAS smlrc.c smlrc.asm
 
 > nasm -f bin smlrc16.asm -o smlrc16.exe
 
-The above will produce a DOS executable not supporting the **-seg32**, **-flat32** and **-huge** options, the **long** integer types, **typedef**, **enum**, **#pragma pack()** and **\_\_func\_\_**. If you need 32-bit support in Smaller C for DOS or those features, you can compile it like this instead:
+The above will produce a DOS executable not supporting the **-seg32** and **-huge** options, the **long** integer types, **typedef**, **enum**, **#pragma pack()**, **\_\_func\_\_**, declarations in clause-1 of the **for()** statement and passing/returning structures by value. If you need 32-bit support in Smaller C for DOS or those features, you can compile it like this instead:
 
-> smlrc.exe -huge -no-externs lb.c lb.asm
+> smlrc.exe -nobss -huge -no-externs lb.c lb.asm
 
-> smlrc.exe -huge -no-externs -label 1001 smlrc.c smlrc.asm
+> smlrc.exe -nobss -huge -no-externs -label 1001 smlrc.c smlrc.asm
 
 > nasm -f bin smlrchg.asm -o smlrchg.exe
 
 Similarly, you can now (re)compile Smaller C into a **32-bit Windows .EXE** with a precompiled/crosscompiled Smaller C, say smlrc.exe, and NASM, **without any linker**, like this:
 
-> smlrc -seg32 -no-externs -D _WIN32 lb.c lb.asm
+> smlrc -nobss -seg32 -no-externs -D _WIN32 lb.c lb.asm
 
-> smlrc -seg32 -no-externs -label 1001 smlrc.c smlrc.asm
+> smlrc -nobss -seg32 -no-externs -label 1001 smlrc.c smlrc.asm
 
 > nasm -f bin mzstub.asm -o mzstub.bin
 
@@ -292,20 +253,29 @@ Similarly, you can now (re)compile Smaller C into a **32-bit Windows .EXE** with
 
 Likewise, you can now (re)compile Smaller C into a **32-bit Linux ELF executable** with a precompiled/crosscompiled Smaller C, say smlrc, and NASM, **without any linker**, like this:
 
-> smlrc -seg32 -no-externs -D _LINUX lb.c lb.asm
+> smlrc -nobss -seg32 -no-externs -D _LINUX lb.c lb.asm
 
-> smlrc -seg32 -no-externs -label 1001 smlrc.c smlrc.asm
+> smlrc -nobss -seg32 -no-externs -label 1001 smlrc.c smlrc.asm
 
 > nasm -f bin smlrcl.asm -o smlrcl
 
 > chmod +x smlrcl
 
-**Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16** or **-seg16t**), you may want to compile it with the **NO_ANNOTATIONS** macro defined. To further reduce the code and data sizes, compile with the **NO_PREPROCESSOR** macro defined (you'll need an external preprocessor if you use this macro). Additionally you can define **NO_TYPEDEF_ENUM** and/or **NO_FUNC_** to exclude support (and code) for **typedef**/**enum** and **\_\_func\_\_**. Defining **NO_PPACK** will exclude support for **#pragma pack()**. To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
+**Note**: If you can't (re)compile Smaller C because it gets too big (e.g. the code doesn't fit into a 64KB segment when compiling using **-seg16**), you may want to compile it with several macros pre-defined at compile time. See those macros below in the miscellaneous section.
+
+To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro defined with a smaller number than in the source code (this will limit the maximum number of declarations supported in a translation unit).
 
 ## Miscellaneous
 
 * If you dislike the annotations that the compiler puts into the assembly code that it generates, you can suppress them. Compile the compiler with the **NO_ANNOTATIONS** macro defined. This will also reduce the size of the compiler.
-* You can disable the preprocessor by compiling Smaller C with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor. This will also reduce the size of the compiler. Additionally you can define **NO_TYPEDEF_ENUM** and/or **NO_FUNC_** to exclude support (and code) for **typedef**/**enum** and **\_\_func\_\_**. Defining **NO_PPACK** will exclude support for **#pragma pack()**.
+* You can disable the preprocessor by compiling Smaller C with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor (see smlrcc, it can invoke gcc as a preprocessor). This will also reduce the size of the core compiler.
+* Macro **NO_EXTRA_WARNS** excludes support for generation of extra warnings.
+* Macro **NO_TYPEDEF_ENUM** excludes support (and code) for **typedef**/**enum**.
+* Macro **NO_FUNC_** excludes support for **\_\_func\_\_**.
+* Macro **NO_PPACK** excludes support for **#pragma pack()**.
+* Macro **NO_FOR_DECL** excludes support for declarations in clause-1 of **for()**.
+* Macro **NO_STRUCT_BY_VAL** excludes support for passing and returning structures by value.
+* Macro **NO_EXTRAS** has the effect of defining all of **NO_EXTRA_WARNS**, **NO_TYPEDEF_ENUM**, **NO_FUNC_**, **NO_PPACK**, **NO_FOR_DECL** and **NO_STRUCT_BY_VAL**.
 
 ## TODO
 
