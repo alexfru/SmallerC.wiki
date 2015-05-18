@@ -111,7 +111,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * _multi-character_ character constants, _wide_ character constants and _wide_ string literals, e.g. **'abcd'**, **L'a'**, **L"string"**
 * **long long**
 * structure/union _bit-fields_ and _flexible array members_
-* **const**, **volatile** (they are treated as white space; everything is de facto volatile-ish)
+* **const**, **volatile** (they are treated as white space; everything is de facto volatile-ish); if you want a read-only automatic/local variable to not consume stack space, use **static** instead of or in addition to **const**
 * _tentative declarations_ (if you don't know what they are, you shouldn't probably worry)
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax, e.g. **int add(a, b) int a; int b; { return a + b; }**
