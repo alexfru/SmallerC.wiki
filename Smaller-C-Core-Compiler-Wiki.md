@@ -110,6 +110,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * most of the _preprocessor_ (but you can use preprocessors from gcc, pcc and Open Watcom C/C++; smlrcc has an option (**-ppg**) to invoke gcc as a preprocessor)
 * _multi-character_ character constants, _wide_ character constants and _wide_ string literals, e.g. **'abcd'**, **L'a'**, **L"string"**
 * **long long**
+* _designated initializers_, _compound literals_
 * structure/union _bit-fields_ and _flexible array members_
 * **const**, **volatile** (they are treated as white space; everything is de facto volatile-ish); if you want a read-only automatic/local variable to not consume stack space, use **static** instead of or in addition to **const**
 * _tentative declarations_ (if you don't know what they are, you shouldn't probably worry)
