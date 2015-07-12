@@ -94,7 +94,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **while**, **do**, **for** (C99/C++-style, supporting variable declaration as in **for(int i=0;;)**), **break**, **continue**
 * **switch**, **case**, **default**
 * **return**
-* **asm("assembly code");** The inline assembly code is output verbatim to the output file or console.
+* **asm("assembly code");** The inline assembly code is output verbatim to the output file.
 * **#line**, e.g. **#line 123**, **#line 234 "file1.c"** (or gcc-style: **#123**, **#234 "file1.c"**)
 * **__interrupt** functions (experimental; x86/huge only)
 * _comments_, e.g. **/* comment */** and **// comment**
@@ -187,8 +187,6 @@ You invoke it like this (in DOS and Windows):
 
 or like this (in Linux):
 > ./smlrc [options] somefile.c somefile.asm
-
-If you omit the second file name, the compiler will output the generated assembly code to the standard output (console).
 
 **Options**:
 * **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. This is the **default**. Note: does not support **long**. Predefines **\_\_SMALLER\_C\_16\_\_**.
