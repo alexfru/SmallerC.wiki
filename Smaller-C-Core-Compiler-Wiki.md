@@ -21,6 +21,8 @@
 
 [How do I compile Smaller C for MIPS?](#wiki-how-do-i-compile-smaller-c-for-mips)
 
+[How do I compile Smaller C for TR3200?](#wiki-how-do-i-compile-smaller-c-for-tr3200)
+
 [How do I run Smaller C?](#wiki-how-do-i-run-smaller-c)
 
 [How do I compile Smaller C with itself?](#wiki-how-do-i-compile-smaller-c-with-itself)
@@ -179,6 +181,12 @@ If you want to compile Smaller C for [RetroBSD (MIPS)](http://retrobsd.org/), yo
 > ice2aout smlrcrb.elf smlrc
 
 > chmod +x smlrc
+
+## How do I compile Smaller C for TR3200?
+
+If you want to compile it with TR3200 code generation instead of x86 code generation, you need to define the **TR3200** macro at compile time. For example, with gcc you'd do it like this:
+
+> gcc -Wall -Wextra -DTR3200 -O2 smlrc.c -o smlrc
 
 ## How do I run Smaller C?
 
