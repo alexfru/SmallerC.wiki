@@ -488,6 +488,10 @@ You can recompile the library. First, make sure you can successfully compile a h
 
 Change the current directory to srclib and then do:
 
+> smlrcc -small dpstub.asm -o dpstub.exe
+
+> smlrcc @lcdp.txt
+
 > smlrcc @lcdh.txt
 
 > smlrcc @lcds.txt
@@ -496,4 +500,4 @@ Change the current directory to srclib and then do:
 
 > smlrcc @lcl.txt
 
-This will produce files lcdh.a, lcds.a, lcw.a and lcl.a. You can then copy them into directory lib and try to use.
+This will produce files dpstub.exe, lcdp.a, lcdh.a, lcds.a, lcw.a and lcl.a. You can then copy them into directory lib and try to use.
