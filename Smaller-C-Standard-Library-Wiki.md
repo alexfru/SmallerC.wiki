@@ -57,11 +57,11 @@ isprint(), ispunct(), isspace(), isupper(), isxdigit(), tolower(), toupper()
 
 ### errno.h
 
-ERANGE
+EDOM, ERANGE
 
 errno
 
-Note that the C standard does not define most of the E\* macros, which are system-specific. As of now, there's only ERANGE supported and errno is never set to anything else than 0 and ERANGE.
+Note that the C standard does not define most of the E\* macros, which are system-specific. As of now, there's only EDOM and ERANGE are supported and errno is never set to anything else than 0, EDOM and ERANGE.
 
 ### fcntl.h (POSIX)
 
@@ -76,6 +76,18 @@ off_t
 creat()
 
 open() (doesn't fully support O_APPEND since it's not directly supported by DOS/Windows system calls)
+
+### float.h
+
+FLT_RADIX, FLT_EVAL_METHOD, FLT_ROUNDS
+
+DECIMAL_DIG
+
+FLT_MANT_DIG, FLT_EPSILON, FLT_DIG, FLT_MIN_EXP, FLT_MIN, FLT_MIN_10_EXP, FLT_MAX_EXP, FLT_MAX, FLT_MAX_10_EXP
+
+DBL_MANT_DIG, DBL_EPSILON, DBL_DIG, DBL_MIN_EXP, DBL_MIN, DBL_MIN_10_EXP, DBL_MAX_EXP, DBL_MAX, DBL_MAX_10_EXP (defined same as the above FLT_\* macros because double and float are 32-bit single-precision types)
+
+Note that there are no LDBL_\* macros as the **long double** type is not supported.
 
 ### iso646.h (C99)
 
@@ -106,6 +118,28 @@ struct lconv
 setlocale(), localeconv()
 
 Note that only the "C" locale is supported.
+
+### math.h
+
+HUGE_VAL, HUGE_VALF, INFINITY, NAN
+
+MATH_ERRNO, MATH_ERREXCEPT, math_errhandling
+
+frexp(), ldexp(), modf()
+
+fmod(), fabs()
+
+ceil(), floor(), round(), trunc()
+
+sqrt(), hypot()
+
+exp(), exp2(), expm1(), pow(), log(), log2(), log10()
+
+sin(), cos(), tan(), atan2(), atan(), asin(), acos()
+
+sinh(), cosh(), tanh()
+
+Note that the single precision counterparts of the above functions (e.g. fabsf()) exist as well. Both do the same thing since float and double are 32-bit single-precision types.
 
 ### setjmp.h
 
@@ -242,7 +276,7 @@ vsprintf(), sprintf()
 
 vsnprintf(), snprintf()
 
-vfscanf(), fscanf()  (scanf functions do not support ranges, e.g. "[a-z]")
+vfscanf(), fscanf()  (scanf functions do not support ranges, e.g. "[a-z]"; floating-point isn't supported yet)
 
 vscanf(), scanf()
 
@@ -346,9 +380,9 @@ asctime()
 
 strftime()
 
-Note that most of functions operate with the type time_t, which is 32-bit. 32-bit/long types are available in 32-bit and huge memory models only and so are most of the functions in time.h.
+difftime()
 
-Note that difftime() cannot be implemented correctly in Smaller C because it returns a double. Floating point types aren't supported by Smaller C.
+Note that most of functions operate with the type time_t, which is 32-bit. 32-bit/long and floating types are available in 32-bit and huge memory models only and so are most of the functions in time.h.
 
 Note that DOS implementations of all time functions operate with local time (and never UTC/GMT) since there's no standard way to set and maintain time zones and such in DOS. In the future these functions could be re-implemented to rely on the value of the environment variable **TZ**, commonly found in UNIX-like systems.
 
@@ -382,7 +416,7 @@ __lseek() (Smaller C-specific; similar to lseek() but offsets are passed/returne
 
 ### sys/stat.h (POSIX)
 
-S_IR*, S_IW*, S_IX*, S_IRWX*
+S_IR\*, S_IW\*, S_IX\*, S_IRWX\*
 
 mode_t
 
@@ -432,23 +466,15 @@ Note, these functions haven't been thoroughly tested.
 
 ### complex.h (C99)
 
-Floating point types aren't supported by Smaller C.
+Complex types aren't supported by Smaller C.
 
 ### fenv.h (C99)
 
-Floating point types aren't supported by Smaller C.
-
-### float.h
-
-Floating point types aren't supported by Smaller C.
+Floating-point environment isn't supported by Smaller C.
 
 ### inttypes.h (C99)
 
 Some of the functions can be implemented, but most macros require a more or less complete preprocessor, which Smaller C does not have at the moment.
-
-### math.h
-
-Floating point types aren't supported by Smaller C.
 
 ### stdbool.h (C99)
 
@@ -456,7 +482,7 @@ The type bool requires a special type, _Bool, to be supported by the compiler in
 
 ### tgmath.h (C99)
 
-Floating point types aren't supported by Smaller C.
+Type-generic math isn't supported by Smaller C.
 
 ### wchar.h (C99)
 
