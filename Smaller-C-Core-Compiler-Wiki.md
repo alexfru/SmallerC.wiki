@@ -63,6 +63,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 ## What features are supported by Smaller C?
 
 * decimal, octal and hexadecimal integer constants, e.g. **15**, **017**, **0xF**, **32768u**
+* floating-point constants, e.g. **1.5e5**, **.5f**
 * character constants, e.g. **'a'**, **'\''**, **'\n'**, **'\0'**, **'\x41'**
 * string literals, e.g. **"string"**
 * **void**
@@ -71,6 +72,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **short**, **unsigned short**
 * **int**, **unsigned int**
 * **long**, **unsigned long** (only in 32-bit and huge mode(l)s)
+* **float**, **double** (only in 32-bit and huge mode(l)s; **double** is an alias for **float**)
 * **struct**, **union**
 * **#pragma pack()** (mostly useless for MIPS because it can't access misaligned memory locations and the MIPS code generator doesn't provide a solution for that)
 * **enum**
@@ -119,7 +121,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * _variable-length arrays_ (AKA **VLAs**)
 * K&R syntax, e.g. **int add(a, b) int a; int b; { return a + b; }**
 * _Implicit int_, e.g. **static x = 1; const y = 2; main(void) {}** must be **static int x = 1; const int y = 2; int main(void) {}**.
-* _floating point_ arithmetic, **float**, **double**
+* **long double**
 * _complex-valued_ arithmetic, **_Complex**, **_Imaginary**
 * **auto**, **register**, **restrict** (treated as white space)
 * **inline**, **_Bool**
@@ -127,8 +129,8 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 
 ## Calling conventions
 
-* x86: stack-based calling convention: all arguments go onto the stack (order: the first argument is on top of the stack), the caller cleans up the stack after the call, the return value is in **(e)ax**.
-* MIPS: standard stack-based calling convention: the first 4 arguments go into **a0**-**a3** (stack space is always reserved for the first 4 arguments (even if none passed) as if they were passed on the stack), the rest go onto the stack (order: the first argument, if it was pushed, would appear on top of the stack), the caller cleans up the stack after the call, the return value is in **v0**.
+* x86: stack-based calling convention: all arguments (including floating-point) go onto the stack (order: the first argument is on top of the stack), the caller cleans up the stack after the call, the return value is in **(e)ax** (including floating-point).
+* MIPS: standard stack-based calling convention: the first 4 arguments (including floating-point) go into **a0**-**a3** (stack space is always reserved for the first 4 arguments (even if none passed) as if they were passed on the stack), the rest go onto the stack (order: the first argument, if it was pushed, would appear on top of the stack), the caller cleans up the stack after the call, the return value is in **v0** (including floating-point).
 * When you pass a structure to a function by value, the entire structure is pushed onto the stack, where it occupies an integral number of machine words (that is, some padding may be added at the end so as to preserve argument alignment on the stack). In order to receive a structure by value from a function, an implicit/hidden argument is passed to the function before function's first formal argument/parameter (if any) and this implicit argument points to the location where the function will store its return value.
 
 ## Limitations and implementation details
@@ -139,6 +141,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **int** and **unsigned int** are either 16-bit or 32-bit, depending on the mode(l)
 * **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** memory model, more on this later)
 * **long** and **unsigned long** are 32-bit (if supported by the mode(l))
+* **float** and **double** are 32-bit single-precision (if supported by the mode(l))
 * **enum** types and constants are always of type and size of **int**
 * Run-time checks for stack overflow aren't generated and compile-time checks are virtually nonexistent. Be careful with recursion and passing and returning structures by value. Note, a temporary object is always allocated on the stack for receiving (by value) a structure from a function even if the function's return value is immediately assigned to another structure, e.g. in a situation like this **{ static struct S s; s = f(); }** a temporary object receives the value returned by **f()** and then the temporary object is copied to **s**. A temporary object exists until the end of the expression, in which it is created. Even so, it's advised to pass and return by value only relatively small structures
 * Large decimal integer constants without a **U** suffix (such as 32768 in 16-bit mode(l)s and 2147483648 or 2147483648L in 32-bit mode(l)s) not fitting into type signed int may cause compilation errors. Long story short, you'll probably have to append the **U** suffix to the constant (e.g. 32768U, 2147483648U, 2147483648UL) recompile the code and forget about it. Now, the long story. If a decimal constant has no suffix, its type must be either int or long or, depending on the version of the C standard that the compiler implements, a) unsigned long (ANSI C/C89) or b) long long (C99). The compiler chooses the first type from this list that can represent the constant. If the decimal constant has an **L** suffix only, its type must be either long or, depending on the version of the C standard that the compiler implements, a) unsigned long (ANSI C/C89) or b) long long (C99). Again, the compiler chooses the first type that can represent the constant. If the decimal constant has the **U** suffix only, its type must be either unsigned int or unsigned long or unsigned long long (long long is C99 only). As usual, the compiler chooses the first type that can represent the constant. If the decimal constant has the **U** suffix and the **L** suffix (just one L), its type must be either unsigned long or unsigned long long (long long is C99 only). And the compiler still chooses the first type from this list that can represent the constant. As you can see, there's ambiguity as to what type a large decimal constant should be. In ANSI C/C89 it may be of type unsigned long, while in C99 it may be of type long long. In some cases this ambiguity can lead to changing the behavior of the code and thus to its breakage. Smaller C does not support long long as of now and while it might seem reasonable to adopt the ANSI C approach here, it would hide a portability issue that is easily detectable and correctable. I chose to turn this portability issue into a compilation error. Another reason why you can run into this compilation error is that in 16-bit modes Smaller C does not support type long (which, btw, has to have 32 bits or more per the language standard) and what could've become long simply can't because there's no type for it.
@@ -197,7 +200,7 @@ or like this (in Linux):
 > ./smlrc [options] somefile.c somefile.asm
 
 **Options**:
-* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. This is the **default**. Note: does not support **long**. Predefines **\_\_SMALLER\_C\_16\_\_**.
+* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. This is the **default**. Note: does not support **long**, **float**, **double**. Predefines **\_\_SMALLER\_C\_16\_\_**.
 * **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks. Predefines **\_\_SMALLER\_C\_32\_\_**.
 * **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* mode (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. With this model you can have more than 64KB of code and more than 64KB of data. Individual data objects can be larger than 64KB as well (e.g. you can have large arrays). You're only limited by the amount of free "conventional" memory in DOS (e.g. up to some 500KB). Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to 32KB of code size. These limitations should not pose problems normally. Predefines **\_\_SMALLER\_C\_32\_\_** and **\_\_HUGE\_\_**.
 * **-winstack** (x86 only) This option is to be used together with **-seg32**. It causes proper stack growth on Windows by calling an equivalent of the Visual C++ **_chkstk()** function to touch/probe stack pages and move the process guard page whenever necessary (when a function allocates 4096 or more bytes for local variables). If the guard page isn't moved, stack accesses beyond it will cause the process to crash.
@@ -218,8 +221,11 @@ or like this (in Linux):
 
 It is recommended to compile it via smlrcc (use pre-compiled smlrcc, smlrc, smlrl and libraries), e.g:
 
-For DOS:
+For DOS (huge model):
 > smlrcc -dosh -Wall smlrc.c -o smlrcdh.exe
+
+or (DPMI):
+> smlrcc -dosp -Wall smlrc.c -o smlrcdp.exe
 
 For Windows:
 > smlrcc -win -Wall smlrc.c -o smlrcw.exe
@@ -238,7 +244,7 @@ For Linux gcc, targeting **MIPS**:
 
 > nasm -f bin smlrc16.asm -o smlrc16.exe
 
-The above will produce a DOS executable not supporting the **-seg32** and **-huge** options, the **long** integer types, **typedef**, **enum**, **#pragma pack()**, **\_\_func\_\_**, declarations in clause-1 of the **for()** statement and passing/returning structures by value. If you need 32-bit support in Smaller C for DOS or those features, you can compile it like this instead:
+The above will produce a DOS executable not supporting the **-seg32** and **-huge** options, the **long** integer types, floating-point types, **typedef**, **enum**, **#pragma pack()**, **\_\_func\_\_**, declarations in clause-1 of the **for()** statement and passing/returning structures by value. If you need 32-bit support in Smaller C for DOS or those features, you can compile it like this instead:
 
 > smlrc.exe -nobss -huge -no-externs lb.c lb.asm
 
@@ -280,7 +286,8 @@ To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro def
 * Macro **NO_PPACK** excludes support for **#pragma pack()**.
 * Macro **NO_FOR_DECL** excludes support for declarations in clause-1 of **for()**.
 * Macro **NO_STRUCT_BY_VAL** excludes support for passing and returning structures by value.
-* Macro **NO_EXTRAS** has the effect of defining all of **NO_EXTRA_WARNS**, **NO_TYPEDEF_ENUM**, **NO_FUNC_**, **NO_PPACK**, **NO_FOR_DECL** and **NO_STRUCT_BY_VAL**.
+* Macro **NO_FP** excludes support for floating point.
+* Macro **NO_EXTRAS** has the effect of defining all of **NO_EXTRA_WARNS**, **NO_TYPEDEF_ENUM**, **NO_FUNC_**, **NO_PPACK**, **NO_FOR_DECL**, **NO_STRUCT_BY_VAL** and **NO_FP**.
 
 ## TODO
 
