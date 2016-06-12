@@ -15,7 +15,7 @@
 
 ## What is Smaller C linker?
 
-Smaller C linker is a linker specifically designed to statically link x86 ELF object files produced by the Netwide Assembler (AKA NASM) into executable files. The linker can also link standard archive files containing such x86 ELF object files. The linker may be used either as part of Smaller C or as a standalone tool.
+Smaller C linker is a linker specifically designed to statically link x86 ELF object files produced by the Netwide Assembler (AKA NASM) into executable files (YASM's and FASM's ELFs appear to work as well). The linker can also link standard archive files containing such x86 ELF object files. The linker may be used either as part of Smaller C or as a standalone tool.
 The output formats are: .COM, .EXE (for DOS), .EXE/PE (for Windows), ELF (for Linux) and flat executables.
 
 ## What features does the linker have?
@@ -52,6 +52,7 @@ Options:
 * **-small** Must be specified when linking into DOS .EXE programs using the small memory model (DS=ES=SS, all data and stack are in the same segment, but the code is in a separate segment, CS≠SS). Your program should load registers DS and ES with the value of register SS at the time of start. See [this example](https://github.com/alexfru/SmallerC/blob/master/v0100/tests/lnktst1.asm) and [its second part](https://github.com/alexfru/SmallerC/blob/master/v0100/tests/lnktst1b.asm). **Note**: forces section alignment greater than 4 (x86 ELF files usually have 16-byte alignment) to 4 to save space.
 * **-huge** Must be specified when linking into DOS .EXE programs using the huge memory model. This model is specific to Smaller C and isn't compatible with huge models supported by other DOS compilers. **Note**: forces section alignment greater than 4 (x86 ELF files usually have 16-byte alignment) to 4 to save space.
 * **-pe** or **-win** Must be specified when linking into Windows .EXE/PE programs. If the linker finds the symbol **\_\_dll_imports**, it will create a proper DLL import table. See [this example](https://github.com/alexfru/SmallerC/blob/master/v0100/tests/hw0.c) for how you could make that happen.
+* **-gui** Makes a GUI executable instead of CUI (console). To be used with the options **-pe** or **-win**.
 * **-elf** Must be specified when linking into Linux/ELF programs.
 * **-flat16** Must be specified when linking into 16-bit flat executables similar to DOS .COM programs. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point. **Note**: forces section alignment greater than 4 (x86 ELF files usually have 16-byte alignment) to 4 to save space.
 * **-flat32** Must be specified when linking into 32-bit flat executables. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point.
