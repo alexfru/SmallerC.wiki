@@ -21,9 +21,9 @@ smlrpp (ucpp) is a C preprocessor compliant to ISO-C99. For more information ple
 
 Something like this:
 
-> gcc -Wall -O2 -o smlrpp -DSTAND_ALONE -DUCPP_CONFIG assert.c arith.c cpp.c eval.c lexer.c macro.c mem.c nhash.c
+> gcc -Wall -O2 -o smlrpp -DSTAND_ALONE -DUCPP_CONFIG arith.c assert.c cpp.c eval.c lexer.c macro.c mem.c nhash.c
 
 or
 
-> smlrcc -Wall -win -o smlrpp.exe -DSTAND_ALONE -DUCPP_CONFIG assert.c arith.c cpp.c eval.c lexer.c macro.c mem.c nhash.c
+> smlrcc -Wall -win -o smlrpp.exe -DSTAND_ALONE -DUCPP_CONFIG arith.c assert.c cpp.c eval.c lexer.c macro.c mem.c nhash.c
 
