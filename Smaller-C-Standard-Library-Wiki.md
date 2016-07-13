@@ -237,7 +237,7 @@ uint32_t, uint_least32_t, uint_fast32_t
 
 [U]INT8_C(), [U]INT16_C(), [U]INT32_C(), [U]INTMAX_C()
 
-Note there are no [u]int64\*_t types.
+Note there are no [u]int64_t types.
 
 ### stdio.h
 
