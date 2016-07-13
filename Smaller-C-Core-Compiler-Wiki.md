@@ -111,7 +111,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 
 ## What features are NOT supported by Smaller C?
 
-* most of the _preprocessor_ (but you can use preprocessors from gcc, pcc and Open Watcom C/C++; smlrcc has an option (**-ppg**) to invoke gcc as a preprocessor)
+* most of the _preprocessor_. The core compiler (smlrc) relies on an external preprocessor (smlrpp (which is a version of ucpp adapted for use with Smaller C) or gcc).
 * _multi-character_ character constants, _wide_ character constants and _wide_ string literals, e.g. **'abcd'**, **L'a'**, **L"string"**
 * **long long**
 * _designated initializers_, _compound literals_
@@ -280,7 +280,7 @@ To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro def
 ## Miscellaneous
 
 * If you dislike the annotations that the compiler puts into the assembly code that it generates, you can suppress them. Compile the compiler with the **NO_ANNOTATIONS** macro defined. This will also reduce the size of the compiler.
-* You can disable the preprocessor by compiling Smaller C with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor (see smlrcc, it can invoke gcc as a preprocessor). This will also reduce the size of the core compiler.
+* You can disable the primitive preprocessor in smlrc by compiling it with the **NO_PREPROCESSOR** macro defined. This may be useful if you're using an external preprocessor (which is the case now: smlrpp is invoked for preprocessing by default). This will also reduce the size of the core compiler.
 * Macro **NO_EXTRA_WARNS** excludes support for generation of extra warnings.
 * Macro **NO_TYPEDEF_ENUM** excludes support (and code) for **typedef**/**enum**.
 * Macro **NO_FUNC_** excludes support for **\_\_func\_\_**.
@@ -289,7 +289,3 @@ To reduce the data size further, compile with the **SYNTAX_STACK_MAX** macro def
 * Macro **NO_STRUCT_BY_VAL** excludes support for passing and returning structures by value.
 * Macro **NO_FP** excludes support for floating point.
 * Macro **NO_EXTRAS** has the effect of defining all of **NO_EXTRA_WARNS**, **NO_TYPEDEF_ENUM**, **NO_FUNC_**, **NO_PPACK**, **NO_FOR_DECL**, **NO_STRUCT_BY_VAL** and **NO_FP**.
-
-## TODO
-
-* Implement or borrow a preprocessor
