@@ -30,7 +30,7 @@ The standard library is mostly complete for DOS, Windows and Linux and is alread
 The library is implemented on top of system calls of DOS, Windows and Linux.
 
 The DOS version of the library requires one of:
-* MS-DOS 4.01 or better, i80386 CPU or better
+* MS-DOS 4.01 or better, i80386 CPU & i80387 FPU or better
 * Windows 95/98/Me/2000/XP or 32-bit Windows Vista/7
 * DOSBox 0.74 or better
 
