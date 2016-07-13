@@ -89,6 +89,34 @@ DBL_MANT_DIG, DBL_EPSILON, DBL_DIG, DBL_MIN_EXP, DBL_MIN, DBL_MIN_10_EXP, DBL_MA
 
 Note that there are no LDBL_\* macros as the **long double** type is not supported.
 
+### inttypes.h (C99)
+
+PRId\<N\>, PRIdLEAST\<N\>, PRIdFAST\<N\>, PRIdMAX, PRIdPTR,
+
+PRIi\<N\>, PRIiLEAST\<N\>, PRIiFAST\<N\>, PRIiMAX, PRIiPTR,
+
+PRIo\<N\>, PRIoLEAST\<N\>, PRIoFAST\<N\>, PRIoMAX, PRIoPTR,
+
+PRIu\<N\>, PRIuLEAST\<N\>, PRIuFAST\<N\>, PRIuMAX, PRIuPTR,
+
+PRIx\<N\>, PRIxLEAST\<N\>, PRIxFAST\<N\>, PRIxMAX, PRIxPTR,
+
+PRIX\<N\>, PRIXLEAST\<N\>, PRIXFAST\<N\>, PRIXMAX, PRIXPTR,
+
+SCNd\<N\>, SCNdLEAST\<N\>, SCNdFAST\<N\>, SCNdMAX, SCNdPTR,
+
+SCNi\<N\>, SCNiLEAST\<N\>, SCNiFAST\<N\>, SCNiMAX, SCNiPTR,
+
+SCNo\<N\>, SCNoLEAST\<N\>, SCNoFAST\<N\>, SCNoMAX, SCNoPTR,
+
+SCNu\<N\>, SCNuLEAST\<N\>, SCNuFAST\<N\>, SCNuMAX, SCNuPTR,
+
+SCNx\<N\>, SCNxLEAST\<N\>, SCNxFAST\<N\>, SCNxMAX, SCNxPTR,
+
+where \<N\> is 8, 16 and 32.
+
+imaxdiv_t
+
 ### iso646.h (C99)
 
 and, and_eq, bitand, bitor, compl, not, not_eq, or, or_eq, xor, xor_eq
@@ -163,7 +191,7 @@ Note that currently signal() and raise() do nothing and return an error.
 
 va_list
 
-Note that the macros va_start(), va_arg(), va_end() and va_copy() aren't available at the moment because they can only be implemented with a more or less complete preprocessor, which Smaller C does not have at the moment. If you want to implement a function with a variable number of parameters like printf(), see how printf() is implemented. Alternatively, you can instruct smlrcc to use gcc as an external preprocessor (e.g. via option **-ppg**), in which case the va_\*() macros will be made available to gcc and you'll be able to use them.
+va_start(), va_arg(), va_end()
 
 ### stddef.h
 
@@ -171,8 +199,7 @@ NULL
 
 size_t, ptrdiff_t
 
-Note that the **offsetof(type, member)** macro requires a more or less complete preprocessor, which Smaller C does not have at the moment. But you can implement it in-place as simply **((unsigned)&((type\*)0)->member)**.
-Alternatively, you can instruct smlrcc to use gcc as an external preprocessor (e.g. via option **-ppg**), in which case the macro will be made available to gcc and you'll be able to use it.
+offsetof()
 
 ### stdint.h (C99)
 
@@ -207,6 +234,8 @@ uint32_t, uint_least32_t, uint_fast32_t
 [U]INT_\*16_MIN, [U]INT_\*16_MAX
 
 [U]INT_\*32_MIN, [U]INT_\*32_MAX
+
+[U]INT8_C(), [U]INT16_C(), [U]INT32_C(), [U]INTMAX_C()
 
 Note there are no [u]int64\*_t types.
 
@@ -266,7 +295,7 @@ perror() (always prints "Unknown error \<value of errno\>")
 
 setvbuf(), setbuf()
 
-tmpnam(), tmpfile()
+tmpnam(), tmpfile() (On DOS and Windows the following directories will be checked for existence in order: %TEMP%, %TMP%, C:\, the current directory, and the temporary file will be in the first directory that's found to exist and it will be named TMP00000.$$$, where there may be a different number instead of the zeroes. Similarly, on Linux the following directories will be checked for existence in order: /tmp, the current directory, and the temporary file will be in the first directory that's found to exist and it will be named tmp00000.tmp, where there may be a different number instead of the zeroes.)
 
 vfprintf(), fprintf()
 
@@ -471,10 +500,6 @@ Complex types aren't supported by Smaller C.
 ### fenv.h (C99)
 
 Floating-point environment isn't supported by Smaller C.
-
-### inttypes.h (C99)
-
-Some of the functions can be implemented, but most macros require a more or less complete preprocessor, which Smaller C does not have at the moment.
 
 ### stdbool.h (C99)
 
