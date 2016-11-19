@@ -133,7 +133,7 @@ INT_MIN, INT_MAX, UINT_MAX
 
 LONG_MIN, LONG_MAX, ULONG_MAX
 
-Note that long/32-bit types available in 32-bit and huge memory models only.
+Note that long/32-bit types available in 32-bit, huge and unreal memory models only.
 
 ### locale.h
 
@@ -215,7 +215,7 @@ intmax_t, uintmax_t
 
 INTMAX_MIN, INTMAX_MAX, UINTMAX_MAX
 
-Note that [u]intmax_t is not a 64-bit or larger type, which it should be. It's a 16-bit integer in 16-bit memory models (tiny and small) and 32-bit in 32-bit and huge memory models.
+Note that [u]intmax_t is not a 64-bit or larger type, which it should be. It's a 16-bit integer in 16-bit memory models (tiny and small) and 32-bit in 32-bit, huge and unreal memory models.
 
 int8_t, int_least8_t, int_fast8_t
 
@@ -225,7 +225,7 @@ int16_t, int_least16_t, int_fast16_t
 
 uint16_t, uint_least16_t, uint_fast16_t
 
-int32_t, int_least32_t, int_fast32_t (32-bit types available in 32-bit and huge memory models only)
+int32_t, int_least32_t, int_fast32_t (32-bit types available in 32-bit, huge and unreal memory models only)
 
 uint32_t, uint_least32_t, uint_fast32_t
 
@@ -283,7 +283,7 @@ fputc(), putc(), putchar()
 
 fputs(), puts()
 
-ftell(), fseek() (available in 32-bit and huge memory models only since they provide the long/32-bit type, but you might use __ftell() and __fseek() instead, however, these two latter functions have not been thoroughly tested; also you may use fgetpos() and fsetpos() instead)
+ftell(), fseek() (available in 32-bit, huge and unreal memory models only since they provide the long/32-bit type, but you might use __ftell() and __fseek() instead, however, these two latter functions have not been thoroughly tested; also you may use fgetpos() and fsetpos() instead)
 
 fgetpos(), fsetpos()
 
@@ -337,15 +337,15 @@ malloc(), calloc(), free(), realloc()
 
 abs()
 
-labs() (available in 32-bit and huge memory models only)
+labs() (available in 32-bit, huge and unreal memory models only)
 
 div()
 
-ldiv() (available in 32-bit and huge memory models only)
+ldiv() (available in 32-bit, huge and unreal memory models only)
 
 atoi()
 
-atol(), strtol(), strtoul() (available in 32-bit and huge memory models only)
+atol(), strtol(), strtoul() (available in 32-bit, huge and unreal memory models only)
 
 rand(), srand()
 
@@ -411,7 +411,7 @@ strftime()
 
 difftime()
 
-Note that most of functions operate with the type time_t, which is 32-bit. 32-bit/long and floating types are available in 32-bit and huge memory models only and so are most of the functions in time.h.
+Note that most of functions operate with the type time_t, which is 32-bit. 32-bit/long and floating types are available in 32-bit, huge and unreal memory models only and so are most of the functions in time.h.
 
 Note that DOS implementations of all time functions operate with local time (and never UTC/GMT) since there's no standard way to set and maintain time zones and such in DOS. In the future these functions could be re-implemented to rely on the value of the environment variable **TZ**, commonly found in UNIX-like systems.
 
@@ -433,7 +433,7 @@ SEEK_SET, SEEK_CUR, SEEK_END
 
 STDIN_FILENO, STDOUT_FILENO, STDERR_FILENO
 
-lseek() (available in 32-bit and huge memory models only since they provide the long/32-bit type, but you might use __lseek() instead, however, the latter has not been tested)
+lseek() (available in 32-bit, huge and unreal memory models only since they provide the long/32-bit type, but you might use __lseek() instead, however, the latter has not been tested)
 
 read(), write()
 
@@ -545,10 +545,12 @@ Change the current directory to srclib and then do:
 
 > smlrcc @lcdh.txt
 
+> smlrcc @lcdu.txt
+
 > smlrcc @lcds.txt
 
 > smlrcc @lcw.txt
 
 > smlrcc @lcl.txt
 
-This will produce files dpstub.exe, lcdp.a, lcdh.a, lcds.a, lcw.a and lcl.a. You can then copy them into directory lib and try to use.
+This will produce files dpstub.exe, lcdp.a, lcdh.a, lcdu.a, lcds.a, lcw.a and lcl.a. You can then copy them into directory lib and try to use.
