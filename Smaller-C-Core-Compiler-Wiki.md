@@ -63,7 +63,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 ## What features are supported by Smaller C?
 
 * decimal, octal and hexadecimal integer constants, e.g. **15**, **017**, **0xF**, **32768u**
-* floating-point constants, e.g. **1.5e5**, **.5f**
+* floating-point constants, e.g. **1.5e5**, **.5f**, **.5L**
 * character constants, e.g. **'a'**, **'\''**, **'\n'**, **'\0'**, **'\x41'**
 * string literals, e.g. **"string"**
 * **void**
@@ -72,7 +72,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **short**, **unsigned short**
 * **int**, **unsigned int**
 * **long**, **unsigned long** (only in 32-bit, huge and unreal mode(l)s)
-* **float**, **double** (only in 32-bit, huge and unreal mode(l)s; **double** is an alias for **float**)
+* **float**, **double**, **long double** (only in 32-bit, huge and unreal mode(l)s; **double** and **long double** are aliases for **float**)
 * **struct**, **union**
 * **#pragma pack()** (mostly useless for MIPS because it can't access misaligned memory locations and the MIPS code generator doesn't provide a solution for that)
 * **enum**
@@ -119,9 +119,8 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **const**, **volatile** (they are treated as white space; everything is de facto volatile-ish); if you want a read-only automatic/local variable to not consume stack space, use **static** instead of or in addition to **const**
 * _tentative declarations_ (if you don't know what they are, you shouldn't probably worry)
 * _variable-length arrays_ (AKA **VLAs**)
-* K&R syntax, e.g. **int add(a, b) int a; int b; { return a + b; }**
+* K&R-style function declarations (that is, with *identifier-list* instead of *parameter-type-list*), e.g. **int add(a, b) int a; int b; { return a + b; }**
 * _Implicit int_, e.g. **static x = 1; const y = 2; main(void) {}** must be **static int x = 1; const int y = 2; int main(void) {}**.
-* **long double**
 * _complex-valued_ arithmetic, **_Complex**, **_Imaginary**
 * **auto**, **register**, **restrict** (treated as white space)
 * **inline**, **_Bool**
@@ -141,7 +140,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **int** and **unsigned int** are either 16-bit or 32-bit, depending on the mode(l)
 * **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** and **unreal** memory models, more on this later)
 * **long** and **unsigned long** are 32-bit (if supported by the mode(l))
-* **float** and **double** are 32-bit single-precision (if supported by the mode(l))
+* **float**, **double** and **long double** are 32-bit single-precision (if supported by the mode(l))
 * **enum** types and constants are always of type and size of **int**
 * operators **++**, **--**, **+=**, **-=**, **\*=**, **/=** are not supported with floating-point operands at the moment
 * Run-time checks for stack overflow aren't generated and compile-time checks are virtually nonexistent. Be careful with recursion and passing and returning structures by value. Note, a temporary object is always allocated on the stack for receiving (by value) a structure from a function even if the function's return value is immediately assigned to another structure, e.g. in a situation like this **{ static struct S s; s = f(); }** a temporary object receives the value returned by **f()** and then the temporary object is copied to **s**. A temporary object exists until the end of the expression, in which it is created. Even so, it's advised to pass and return by value only relatively small structures
@@ -201,7 +200,7 @@ or like this (in Linux):
 > ./smlrc [options] somefile.c somefile.asm
 
 **Options**:
-* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. This is the **default**. Note: does not support **long**, **float**, **double**. Predefines **\_\_SMALLER\_C\_16\_\_**.
+* **-seg16** (x86 only) This chooses 16-bit output and wraps code and data into separate generic **SECTION** blocks. This is the **default**. Note: does not support **long**, **float**, **double**, **long double**. Predefines **\_\_SMALLER\_C\_16\_\_**.
 * **-seg32** (x86 only) This chooses 32-bit output and wraps code and data into separate generic **SECTION** blocks. Predefines **\_\_SMALLER\_C\_32\_\_**.
 * **-huge** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *real-address* or *virtual-8086* mode (i.e. targeting DOS). The pointers are 32-bit physical addresses and they get converted into far pointers (16-bit segment:16-bit offset pairs) completely transparently. This memory model is similar to the **huge** memory model encountered in 16-bit Borland C/C++ compilers. This model helps porting code to DOS and eases writing code for DOS, liberating the programmer from the need to deal with segments explicitly if more than 64KB of memory needs to be used. With this model you can have more than 64KB of code and more than 64KB of data. Individual data objects can be larger than 64KB as well (e.g. you can have large arrays). You're only limited by the amount of free "conventional" memory in DOS (e.g. up to some 500KB). Currently, in this model the stack is limited to 64KB and the cumulative size of local variables is limited to 32KB (this is a per-function limit). Individual functions are limited to approximately 64KB of code size. These limitations should not pose problems normally. Predefines **\_\_SMALLER\_C\_32\_\_** and **\_\_HUGE\_\_**.
 * **-unreal** (x86 only) This is similar to **-seg32** in that ints and pointers are 32-bit. However, the generated code is to be executed in the 16-bit *unreal* (AKA *big real*) mode (i.e. targeting DOS). The pointers are 32-bit physical addresses. The segment registers **DS** and **ES** must be loaded with 0 in order to use 32-bit pointers. The stack is still limited to at most 64KB (and the cumulative size of local variables is limited to 32KB (this is a per-function limit)) as in regular 16-bit *real-address* mode and so **SS** and **SP** should be set up normally. Individual functions are limited to approximately 64KB of code size and code can reside only in "conventional" DOS memory (first 640KB). These limitations should not pose problems normally. To access memory above the 1MB mark the A20 gate must be enabled. Enabling *unreal* mode can only be done when no DOS memory managers such as QEMM, EMM386, etc are loaded. Note that *unreal* mode is enabled in *System Management Mode* (SMM). Predefines **\_\_SMALLER\_C\_32\_\_** and **\_\_UNREAL\_\_**.
