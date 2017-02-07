@@ -138,6 +138,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * All char types (**char**, **signed char**, **unsigned char**) are 8-bit
 * **short** and **unsigned short** are 16-bit
 * **int** and **unsigned int** are either 16-bit or 32-bit, depending on the mode(l)
+* struct/union members are naturally aligned by default, that is, 16-bit types are 2-byte-aligned and 32-bit types are 4-byte-aligned. Use **#pragma pack()** if necessary
 * **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** and **unreal** memory models, more on this later)
 * **long** and **unsigned long** are 32-bit (if supported by the mode(l))
 * **float**, **double** and **long double** are 32-bit single-precision (if supported by the mode(l))
