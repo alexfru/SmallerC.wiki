@@ -87,7 +87,7 @@ FLT_MANT_DIG, FLT_EPSILON, FLT_DIG, FLT_MIN_EXP, FLT_MIN, FLT_MIN_10_EXP, FLT_MA
 
 DBL_MANT_DIG, DBL_EPSILON, DBL_DIG, DBL_MIN_EXP, DBL_MIN, DBL_MIN_10_EXP, DBL_MAX_EXP, DBL_MAX, DBL_MAX_10_EXP (defined same as the above FLT_\* macros because double and float are 32-bit single-precision types)
 
-Note that there are no LDBL_\* macros as the **long double** type is not supported.
+LDBL_MANT_DIG, LDBL_EPSILON, LDBL_DIG, LDBL_MIN_EXP, LDBL_MIN, LDBL_MIN_10_EXP, LDBL_MAX_EXP, LDBL_MAX, LDBL_MAX_10_EXP (defined same as the above FLT_\* macros because long double and float are 32-bit single-precision types)
 
 ### inttypes.h (C99)
 
@@ -149,7 +149,7 @@ Note that only the "C" locale is supported.
 
 ### math.h
 
-HUGE_VAL, HUGE_VALF, INFINITY, NAN
+HUGE_VAL, HUGE_VALF, HUGE_VALL, INFINITY, NAN
 
 MATH_ERRNO, MATH_ERREXCEPT, math_errhandling
 
