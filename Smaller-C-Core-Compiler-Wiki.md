@@ -88,7 +88,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **typedef**
 * **\_\_func\_\_**
 * _initialization_ of variables
-* _incomplete types/arrays_, e.g. **extern int array[][2];** or **int main(int argc, char* argv[]);**
+* _incomplete types/arrays_, e.g. **extern int array[][2];** or **int main(int argc, char\* argv[]);**
 * _declarations_ of variables _after statements_ (C99/C++-style), e.g. **{ int a = 1; printf("a=%d\n", a); int b = 2; printf("b=%d\n", b); }**
 * _implicit function declarations_, e.g. you can call printf() without first declaring it or including stdio.h
 * _variadic_ functions with optional parameters represented as **...** similar to **printf()** (unfortunately, the **va_something** macros aren't currently supported)
@@ -102,7 +102,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **#line**, e.g. **#line 123**, **#line 234 "file1.c"** (or gcc-style: **#123**, **#234 "file1.c"**)
 * **__interrupt** functions (experimental; x86/huge and unreal only)
 * _comments_, e.g. **/* comment */** and **// comment**
-* **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)*2)** aren't currently supported)
+* **#define**, e.g. **#define TEN 10** ( _parametrized_ macros like **#define DOUBLE(x) ((x)\*2)** aren't currently supported)
 * **#undef**
 * **#ifdef**, **#ifndef**, **#else**, **#endif**
 * **#include**, e.g. **#include "somefile"** or **#include \<somefile\>**
@@ -139,7 +139,7 @@ Smaller C is not an optimizing compiler, but it does the job better than the typ
 * **short** and **unsigned short** are 16-bit
 * **int** and **unsigned int** are either 16-bit or 32-bit, depending on the mode(l)
 * struct/union members are naturally aligned by default, that is, 16-bit types are 2-byte-aligned and 32-bit types are 4-byte-aligned. Use **#pragma pack()** if necessary
-* **sizeof(int)** = **sizeof(void*)** = **sizeof(void(*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** and **unreal** memory models, more on this later)
+* **sizeof(int)** = **sizeof(void\*)** = **sizeof(void(\*)())**, IOW, ints and pointers are same size, _far pointers_ are not supported (except in the **huge** and **unreal** memory models, more on this later)
 * **long** and **unsigned long** are 32-bit (if supported by the mode(l))
 * **float**, **double** and **long double** are 32-bit single-precision (if supported by the mode(l))
 * **enum** types and constants are always of type and size of **int**
