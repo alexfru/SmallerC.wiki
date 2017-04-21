@@ -53,7 +53,8 @@ Options:
 * **-huge** Must be specified when linking into DOS .EXE programs using the huge memory model. This model is specific to Smaller C and isn't compatible with huge models supported by other DOS compilers. **Note**: forces section alignment greater than 4 (x86 ELF files usually have 16-byte alignment) to 4 to save space.
 * **-unreal** Must be specified when linking into DOS .EXE programs using the unreal memory model. This model is specific to Smaller C.
 * **-pe** or **-win** Must be specified when linking into Windows .EXE/PE programs. If the linker finds the symbol **\_\_dll_imports**, it will create a proper DLL import table. See [this example](https://github.com/alexfru/SmallerC/blob/master/v0100/tests/hw0.c) for how you could make that happen.
-* **-gui** Makes a GUI executable instead of CUI (console). To be used with the options **-pe** or **-win**.
+* **-gui** Makes a GUI executable instead of CUI (console). Merely sets the PE subsystem to 2 instead of the default 3. To be used with the options **-pe** or **-win**.
+* **-pesubsys \<number\>** Sets the PE subsystem to a given number. Primarily for UEFI apps/drivers. To be used with the options **-pe** or **-win**.
 * **-elf** Must be specified when linking into Linux/ELF programs.
 * **-norel** Suppresses generation of relocation info in Windows .EXE/PE and Linux/ELF programs (ELFs are still non-relocatable).
 * **-flat16** Must be specified when linking into 16-bit flat executables similar to DOS .COM programs. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point. **Note**: forces section alignment greater than 4 (x86 ELF files usually have 16-byte alignment) to 4 to save space.
