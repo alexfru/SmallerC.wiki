@@ -109,7 +109,8 @@ Compile one or more C files into assembly files (note the -S option):
 * **-stub \<filename\>** Specifies the name of an alternative (to **dpstub.exe**) MZ .EXE stub for 32-bit DOS DPMI programs. To be used with option **-dosp**.
 * **-win** Selects Windows .EXE as the target. Passes **-seg32** and **-winstack** to the core compiler and **-pe** to the linker. Additionally passes **-D _WINDOWS** to the compiler and, if you're making an executable, it causes the standard library (**lcw.a**) to be linked in.
 * **-pe** Same as **-win**, except neither **-winstack** nor **-D _WINDOWS** is passed to the compiler and the standard library isn't linked.
-* **-gui** Makes a GUI executable instead of CUI (console). To be used with the options **-pe** or **-win**. Passes **-gui** to the linker.
+* **-gui** Makes a GUI executable instead of CUI (console). Merely sets the PE subsystem to 2 instead of the default 3. To be used with the options **-pe** or **-win**. Passes **-gui** to the linker.
+* **-pesubsys \<number\>** Sets the PE subsystem to a given number. Primarily for UEFI apps/drivers. To be used with the options **-pe** or **-win**. Passes **-pesubsys \<number\>** to the linker.
 * **-linux** Selects Linux/ELF as the target. Passes **-seg32** to the core compiler and **-elf** to the linker. Additionally passes **-D _LINUX** to the compiler and, if you're making an executable, it causes the standard library (**lcl.a**) to be linked in.
 * **-elf** Same as **-linux**, except **-D _LINUX** isn't passed to the compiler and the standard library isn't linked.
 * **-norel** Suppresses generation of relocation info in Windows .EXE/PE and Linux/ELF programs (ELFs are still non-relocatable). Passes **-norel** to the linker.
