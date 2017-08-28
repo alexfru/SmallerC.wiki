@@ -305,7 +305,7 @@ vsprintf(), sprintf()
 
 vsnprintf(), snprintf()
 
-vfscanf(), fscanf()  (scanf functions do not support ranges, e.g. "[a-z]"; floating-point isn't supported yet)
+vfscanf(), fscanf()  (scanf functions do not support ranges, e.g. "[a-z]")
 
 vscanf(), scanf()
 
