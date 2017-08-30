@@ -347,6 +347,8 @@ atoi()
 
 atol(), strtol(), strtoul() (available in 32-bit, huge and unreal memory models only)
 
+strtof(), strtod(), atof() (available in 32-bit, huge and unreal memory models only)
+
 rand(), srand()
 
 bsearch(), qsort()
