@@ -23,11 +23,11 @@
 
 ## Current status
 
-The standard library is mostly complete for DOS, Windows and Linux and is already usable. In fact, the precompiled Smaller C binaries have been compiled with Smaller C and linked with the Smaller C standard library. Most of the compiler tests in this repository also successfully work with the library. This shows some maturity.
+The standard library is mostly complete for DOS, Windows, Linux and MacOS and is already usable. In fact, the precompiled Smaller C binaries have been compiled with Smaller C and linked with the Smaller C standard library. Most of the compiler tests in this repository also successfully work with the library. This shows some maturity.
 
 ## Minimum OS versions
 
-The library is implemented on top of system calls of DOS, Windows and Linux.
+The library is implemented on top of system calls of DOS, Windows, Linux and MacOS. (Strictly speaking, kernel32.dll is used on Windows and not syscall-invoking instructions.)
 
 The DOS version of the library requires one of:
 * MS-DOS 4.01 or better, i80386 CPU & i80387 FPU or better
@@ -40,6 +40,9 @@ The Windows version of the library requires one of:
 
 The Linux version of the library requires:
 * Ubuntu 12.04 LTS or better (none of the other distros has been tested)
+
+The MacOS version of the library requires:
+* Mac OS X 10.6 (Snow Leopard) or better
 
 ## Supported headers and functions
 
@@ -61,7 +64,7 @@ EDOM, ERANGE
 
 errno
 
-Note that the C standard does not define most of the E\* macros, which are system-specific. As of now, there's only EDOM and ERANGE are supported and errno is never set to anything else than 0, EDOM and ERANGE.
+Note that the C standard does not define most of the E\* macros, which are system-specific. As of now, there's only EDOM and ERANGE are supported and errno is never set to anything other than 0, EDOM and ERANGE.
 
 ### fcntl.h (POSIX)
 
@@ -295,7 +298,7 @@ perror() (always prints "Unknown error \<value of errno\>")
 
 setvbuf(), setbuf()
 
-tmpnam(), tmpfile() (On DOS and Windows the following directories will be checked for existence in order: %TEMP%, %TMP%, C:\, the current directory, and the temporary file will be in the first directory that's found to exist and it will be named TMP00000.$$$, where there may be a different number instead of the zeroes. Similarly, on Linux the following directories will be checked for existence in order: /tmp, the current directory, and the temporary file will be in the first directory that's found to exist and it will be named tmp00000.tmp, where there may be a different number instead of the zeroes.)
+tmpnam(), tmpfile() (On DOS and Windows the following directories will be checked for existence in order: %TEMP%, %TMP%, C:\, the current directory, and the temporary file will be in the first directory that's found to exist and it will be named TMP00000.$$$, where there may be a different number instead of the zeroes. Similarly, on Linux and MacOS the following directories will be checked for existence in order: /tmp, the current directory, and the temporary file will be in the first directory that's found to exist and it will be named tmp00000.tmp, where there may be a different number instead of the zeroes.)
 
 vfprintf(), fprintf()
 
@@ -397,7 +400,7 @@ CLOCKS_PER_SEC
 
 struct tm
 
-clock() (on Linux uses times()'s tms_utime + tms_stime and assumes sysconf(_SC_CLK_TCK)==100)
+clock() (on Linux uses times()'s tms_utime + tms_stime and assumes sysconf(_SC_CLK_TCK)==100; on MacOS currently returns (clock_t)-1)
 
 time()
 
@@ -420,6 +423,8 @@ Note that DOS implementations of all time functions operate with local time (and
 Windows implementations of localtime() and mktime() use SystemTimeToTzSpecificLocalTime() and TzSpecificLocalTimeToSystemTime() and no other data sources to perform local to/from UTC/GMT time conversions.
 
 Linux implementations of localtime() and mktime() use the gettimeofday system call and no other data sources to perform local to/from UTC/GMT time conversions.
+
+MacOS implementations of localtime() and mktime() currently do not perform local to/from UTC/GMT time conversions and operate with UTC/GMT time like time().
 
 ### unistd.h (POSIX)
 
@@ -529,7 +534,7 @@ Some of conio.h, dos.h, etc functionality (e.g. clrscr(), kbhit(), getche(), int
 
 ## System call exposure
 
-DOS, Windows and Linux provide a lot of system calls with documented public APIs. Many of them are usually accessible with other compilers via dedicated system header files. However, there's no goal to make all of them accessible via e.g. \<Windows.h\> in the library or in some other way. The primary focus of Smaller C is on what's defined in the language standard and thus on what is required in the standard library. Everything else is secondary.
+DOS, Windows, Linux and MacOS provide a lot of system calls with documented public APIs. Many of them are usually accessible with other compilers via dedicated system header files. However, there's no goal to make all of them accessible via e.g. \<Windows.h\> in the library or in some other way. The primary focus of Smaller C is on what's defined in the language standard and thus on what is required in the standard library. Everything else is secondary.
 
 ## Multithreading
 
@@ -555,4 +560,6 @@ Change the current directory to srclib and then do:
 
 > smlrcc @lcl.txt
 
-This will produce files dpstub.exe, lcdp.a, lcdh.a, lcdu.a, lcds.a, lcw.a and lcl.a. You can then copy them into directory lib and try to use.
+> smlrcc @lcm.txt
+
+This will produce files dpstub.exe, lcdp.a, lcdh.a, lcdu.a, lcds.a, lcw.a, lcl.a and lcm.a. You can then copy them into directory lib and try to use.
