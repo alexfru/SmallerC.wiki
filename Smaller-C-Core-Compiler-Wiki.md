@@ -44,7 +44,7 @@ currently supporting most of the C language common between C89/ANSI C
 and C99 (minus some C89 and plus some C99 features).
 
 Currently it generates 16-bit and 32-bit 80386+ assembly code for NASM
-that can then be assembled and linked into DOS, Windows and Linux programs.
+that can then be assembled and linked into DOS, Windows, Linux and MacOS programs.
 
 Code generation for MIPS CPUs is also supported.
 
