@@ -16,7 +16,7 @@
 ## What is Smaller C linker?
 
 Smaller C linker is a linker specifically designed to statically link x86 ELF object files produced by the Netwide Assembler (AKA NASM) into executable files (YASM's and FASM's ELFs appear to work as well). The linker can also link standard archive files containing such x86 ELF object files. The linker may be used either as part of Smaller C or as a standalone tool.
-The output formats are: .COM, .EXE (for DOS), .EXE/PE (for Windows), ELF (for Linux) and flat executables.
+The output formats are: .COM, .EXE (for DOS), .EXE/PE (for Windows), ELF (for Linux), Mach-O (for MacOS) and flat executables.
 
 ## What features does the linker have?
 
@@ -26,7 +26,7 @@ You can specify the stack size for the tiny, small, huge and unreal memory model
 
 You can override the default name of the entry point symbol.
 
-You can specify the "origin" for Windows, Linux and flat executables. In Windows/PE and Linux/ELF executables it's the image base address, the address at which the PE/ELF headers will be loaded, which then will be followed by the code and data sections. In flat executables it's the address/offset at which the first byte of the file will be loaded for execution. The first byte in flat executables is part of the first executable instruction. Example: when linking into DOS .COM executables, the implicit origin is naturally set to 0x100 by the linker itself.
+You can specify the "origin" for Windows, Linux, MacOS and flat executables. In Windows/PE, Linux/ELF and MacOS/Mach-O executables it's the image base address, the address at which the PE/ELF/Mach-O headers will be loaded, which then will be followed by the code and data sections. In flat executables it's the address/offset at which the first byte of the file will be loaded for execution. The first byte in flat executables is part of the first executable instruction. Example: when linking into DOS .COM executables, the implicit origin is naturally set to 0x100 by the linker itself.
 
 ## How do I compile the linker?
 
@@ -44,7 +44,7 @@ where input files are x86 ELF object files with the file extension ".o" and/or s
 
 If there are many input files, you can create a special text file listing all those input files and instead provide that file's name prefixed with the at (**@**) character. This is especially useful when linking in DOS, where command lines are restricted to some 120+ characters. You can store linking options in this file as well. The options and the file names must be separated by white space (spaces, tabs or new line characters, whichever you choose). **Note**: currently, spaces in file names aren't supported inside @-files.
 
-Since the linker supports many output formats and does not know which one is expected from it, the output format must always be specified explicitly with the appropriate option (one of: **-tiny**, **-small**, **-huge**, **-unreal**, **-pe**, **-win**, **-elf**, **-flat16**, **-flat32**, **-aout**).
+Since the linker supports many output formats and does not know which one is expected from it, the output format must always be specified explicitly with the appropriate option (one of: **-tiny**, **-small**, **-huge**, **-unreal**, **-pe**, **-win**, **-elf**, **-mach**, **-flat16**, **-flat32**, **-aout**).
 
 Options:
 * **-o \<output executable file\>** Specifies the name of the executable file. If this option isn't given, the executable file will be named "a.out".
@@ -56,7 +56,8 @@ Options:
 * **-gui** Makes a GUI executable instead of CUI (console). Merely sets the PE subsystem to 2 instead of the default 3. To be used with the options **-pe** or **-win**.
 * **-pesubsys \<number\>** Sets the PE subsystem to a given number. Primarily for UEFI apps/drivers. To be used with the options **-pe** or **-win**.
 * **-elf** Must be specified when linking into Linux/ELF programs.
-* **-norel** Suppresses generation of relocation info in Windows .EXE/PE and Linux/ELF programs (ELFs are still non-relocatable).
+* **-mach** Must be specified when linking into MacOS/Mach-O programs.
+* **-norel** Suppresses generation of relocation info in Windows .EXE/PE (ELFs and Mach-Os are still non-relocatable).
 * **-flat16** Must be specified when linking into 16-bit flat executables similar to DOS .COM programs. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point. **Note**: forces section alignment greater than 4 (x86 ELF files usually have 16-byte alignment) to 4 to save space.
 * **-flat32** Must be specified when linking into 32-bit flat executables. If the entry point is not at the very beginning, the linker will insert at the beginning a jump instruction to the entry point.
 * **-aout** Must be specified when linking into 32-bit relocatable executables in the OMAGIC a.out format. The primary use of this format is for 32-bit DOS DPMI programs. The format contains relocation records. If you ignore the relocations, the image of the .text and .data sections will appear as ready for loading at address 0; so, you can either relocate or just load the image of the two sections at the beginning of the segment (it's assumed that the code and the data segments overlap and have the same base address, IOW, flat configuration). This a.out format can be used to create simple relocatable executables (e.g. for one's hobby OS), not only for 32-bit DOS/DPMI programs.
@@ -66,7 +67,7 @@ Options:
 * **-maxheap \<number\>** Specifies the maximum heap size (in bytes) for DPMI programs. To be used with options **-aout** and **-stub**. The size will be written into the DPMI stub info record. If the option isn't given, the linker assumes **16777216** (16MB). The number can be decimal, hex or octal. The program may receive a heap whose size is smaller than this number (e.g. if there isn't this much free DPMI memory; Windows XP can provide up to ~1GB of DPMI memory while Windows Vista/7 is known to limit DPMI memory to 32MB).
 * **-map \<somefile.map\>** Creates a map file with the sections and global public symbols and their locations in memory and in the output executable. This option is only useful for debugging.
 * **-entry \<name\>** Specifies the name of the entry point symbol. If this option isn't given, the entry point is assumed to be **\_\_start**. Note the two leading underscore characters. If you want a C function to be the default entry point, it must be named as either **\_start** (if the compiler prepends an underscore character by default or if using Smaller C with the option **-leading-underscore**) or **\_\_start** (if the compiler does not prepend any underscore characters or if using Smaller C with the option **-no-leading-underscore**).
-* **-origin \<number\>** Specifies the origin for the executable file as an integer constant, decimal, hex or octal (e.g. 10, 0xA or 012 would all specify the same value). In Windows/PE and Linux/ELF executables it's the image base address, the address in memory at which the PE/ELF headers will be loaded, which then will be followed by the code and data sections. In flat executables it's the address/offset in memory at which the first byte of the file will be loaded for execution. The (E)IP register is expected to have this address/offset at start. The first byte in flat executables is part of the first executable instruction. Example: when linking into DOS .COM executables, the implicit origin is naturally set to 0x100 by the linker itself. This option should typically be used only when making flat executables. In other cases the default origin value chosen by the linker should be sufficient.
+* **-origin \<number\>** Specifies the origin for the executable file as an integer constant, decimal, hex or octal (e.g. 10, 0xA or 012 would all specify the same value). In Windows/PE, Linux/ELF and MacOS/Mach-O executables it's the image base address, the address in memory at which the PE/ELF/Mach-O headers will be loaded, which then will be followed by the code and data sections. In flat executables it's the address/offset in memory at which the first byte of the file will be loaded for execution. The (E)IP register is expected to have this address/offset at start. The first byte in flat executables is part of the first executable instruction. Example: when linking into DOS .COM executables, the implicit origin is naturally set to 0x100 by the linker itself. This option should typically be used only when making flat executables. In other cases the default origin value chosen by the linker should be sufficient.
 * **-nobss** If the linker encounters uninitialized (implicitly initialized with 0) sections like **.bss**, it will store them in the output executable file as zero bytes.
 * **-verbose** Causes printing of a lot of linking-related information to the standard output. You should probably only use this option when you run into some problem and need extra info for troubleshooting. Be prepared for a lot of output.
 
@@ -78,10 +79,10 @@ Options:
 * The linker does not support **SHT_RELA** relocation sections.
 * The linker does not support weak symbols (**STB_WEAK**).
 * The linker does not support dynamic linking.
-* The linker does not produce relocateable Linux/ELF executables as of now. Fortunately, Linux supports non-relocateable executables.
+* The linker does not produce relocateable Linux/ELF or MacOS/Mach-O executables as of now. Fortunately, Linux and MacOS support non-relocateable executables.
 * The linker sorts sections alphabetically within the same type of section (type being a combination of code/data, readable/writable, initialized/uninitialized). The sections appear in this order: **".text"** (if exists), other code sections, read-only data sections (e.g. ".rodata"), writable initialized data sections (e.g. ".data"), uninitialized/zero-initialized sections (e.g. ".bss"). If in doubt, generate and examine the map file.
-* The linker merges all code sections into one code section and all data sections into one data section. This may be problematic on Windows and Linux if you want to make some code sections writable or some data sections read-only or executable.
-* The linker aligns and pads sections to the page size (4096 bytes) in memory and in the executable file when linking into Windows/PE or Linux/ELF executables.
+* The linker merges all code sections into one code section and all data sections into one data section. This may be problematic on Windows, Linux and MacOS if you want to make some code sections writable or some data sections read-only or executable.
+* The linker aligns and pads sections to the page size (4096 bytes) in memory and in the executable file when linking into Windows/PE, Linux/ELF and MacOS/Mach-O executables.
 * The linker supports special symbols that mark the start and the end of a section. For example, the **".text"** section start and end addresses can be found by taking the addresses of the special symbols **\_\_start\_\_text** and **\_\_stop\_\_text**. The end address is actually the address of the byte immediately following the last byte of the section. The dot character in section names is replaced by the underscore character when forming these special symbols.<br>
 There are special symbols marking the start and the end of combined code sections and combined data sections. They are: **\_\_start_allcode\_\_**, **\_\_stop_allcode\_\_**, **\_\_start_alldata\_\_**, **\_\_stop_alldata\_\_**.<br>
 There also exist a pseudo section for the stack portion of the data segment in the tiny and small 16-bit DOS memory models. Its start address can be found by taking the address of the special symbol **\_\_start_stack\_\_**. This pseudo section is located at the end of the 64KB data segment. The **-stack** option affects the address of the **\_\_start_stack\_\_** symbol. The symbols **\_\_stop_alldata\_\_** and **\_\_start_stack\_\_** can be used to create a memory heap between the two locations.
